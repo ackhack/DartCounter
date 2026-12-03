@@ -1,0 +1,1 @@
+in x01 the point + bust text is too big in the active player display, show it elsewhere that the player busted.

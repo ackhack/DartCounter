@@ -1,0 +1,2 @@
+change the cricket gamemode to allow any numbers, instead of only 15-20 and bull. default is still 15-20 and b, but the users can change which numbers and how many are valid.
+afterwards add a random button to the number selection for more diverse play

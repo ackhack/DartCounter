@@ -1,0 +1,1 @@
+in cricket, when undoing a double or triple where not all of the them counted (e.g. first of double finshed the number for all, so no points on the second), pressing undo will remove 2 hits instead of only one.

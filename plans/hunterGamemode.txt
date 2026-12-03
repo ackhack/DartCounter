@@ -1,0 +1,7 @@
+add a new gamemode called hunter.
+one player starts at 1, the other player at 19 (opposite site of field).
+player 1 has to hit field 1, then 18, then 4, going around the board.
+player 2 same idea, just starting at 19->7->16...
+when one player catches up to the other player by hitting the number the other player is currently on, they win.
+
+add support for more players aswell.
