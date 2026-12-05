@@ -88,22 +88,43 @@ function shanghaiTargets() {
   return SHANGHAI_TARGETS;
 }
 // Hunter (plans/hunterGamemode.txt): every player walks the same ring of
-// numbers, offset around the board. Player 0 starts on 1, the next on the
-// number opposite it (19), each further one HUNTER_GAP around the ring.
+// numbers, offset around the board. Player 0 starts on the ring's first
+// number, the next hunterGap() further along it, and so on.
 const HUNTER_START = 1;
 const HUNTER_OPPOSITE = 19;
 
-// The ring hunter walks: the bull sits between 20 and 1.
-const HUNTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
-  17, 18, 19, 20, BULL_NUMBER];
-const HUNTER_CYCLE = HUNTER_ORDER.length;
-// How far apart consecutive players start — the opposite side of the board.
-const HUNTER_GAP = ((HUNTER_ORDER.indexOf(HUNTER_OPPOSITE) - HUNTER_ORDER.indexOf(HUNTER_START))
-  % HUNTER_CYCLE + HUNTER_CYCLE) % HUNTER_CYCLE;
+// The ring hunter walks, in the order the numbers sit on the board, starting
+// at 1 and climbing the 20/5 half clockwise (1, 6, 11, 16, 7, …) — the bull
+// sits between 20 and 1, so it closes the ring. Index 0 is the first target,
+// so a player who has not walked yet stands on 1.
+const HUNTER_ORDER = [1, 6, 11, 16, 7, 12, 17, 8, 13, 18, 9, 14, 19, 10, 15,
+  20, 5, 2, 3, 4, BULL_NUMBER];
+// 1, 2, 3, ... 20, bull — the order the numbers are printed in, kept as the
+// alternative the start screen offers.
+const HUNTER_SEQUENTIAL_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+  15, 16, 17, 18, 19, 20, BULL_NUMBER];
+
+// The ring this game walks.
+function hunterRing() {
+  return state.hunterOrder === 'sequential' ? HUNTER_SEQUENTIAL_ORDER : HUNTER_ORDER;
+}
+function hunterCycle() {
+  return hunterRing().length;
+}
+// How far apart consecutive players start — the numbers opposite each other on
+// the board, however this ring happens to order them.
+function hunterGap() {
+  const ring = hunterRing();
+  const start = ring.indexOf(HUNTER_START);
+  const opposite = ring.indexOf(HUNTER_OPPOSITE);
+  return ((opposite - start) % ring.length + ring.length) % ring.length || 1;
+}
 
 // The target the player is on — their offset around the ring.
 function hunterTarget(player) {
-  return HUNTER_ORDER[(((player.hunterIndex % HUNTER_CYCLE) + HUNTER_CYCLE) % HUNTER_CYCLE)];
+  const ring = hunterRing();
+  const cycle = ring.length;
+  return ring[(((player.hunterIndex % cycle) + cycle) % cycle)];
 }
 
 // The unfinished player furthest round the ring — the one to catch.

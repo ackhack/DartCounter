@@ -70,8 +70,9 @@ function clearInput() {
   updateMultiplierPreview();
 }
 
-// Every number a hunter player is on — the active player's is the one worth
-// throwing, the others are the ones to hunt (see renderHunterNumberHighlight).
+// Every number a hunter player is on — the active player's is the only one
+// they may throw at, the others are the ones ahead (see
+// renderHunterNumberHighlight).
 function playerAimTargets() {
   return new Set(state.players.filter(p => !p.finished).map(hunterTarget));
 }

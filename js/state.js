@@ -19,7 +19,8 @@ let state = {
   _currentPlayerTurn: null,  // transient: tracks in-progress 3-dart turn
   shanghaiIndex: 0,      // 0-20: current target in the shanghai order
   shanghaiOrder: 'up',   // 'up', 'down' or 'random' (js/constants.js)
-  shanghaiTurnsAtNumber: 0 // completed turns at the current shanghai target
+  shanghaiTurnsAtNumber: 0, // completed turns at the current shanghai target
+  hunterOrder: 'board'   // 'board' (clockwise ring) or 'sequential' (js/constants.js)
 };
 
 let input = {

@@ -622,6 +622,19 @@
   opacity: 0.4;
 }
 
+/* Hunter: every number but the one the throwing player is on is switched off
+   outright, so the wrong target can't be scored by a stray tap. */
+.num-btn.off-board,
+.special-btn.off-board {
+  opacity: 0.2;
+  cursor: default;
+}
+
+.num-btn.off-board:hover,
+.special-btn.off-board:hover {
+  background: var(--bg-tertiary);
+}
+
 /* Cricket — the number's border shows how far the board has gotten on it
    (same ramp as the scoreboard header, cricketNumberStateClass). */
 .num-btn.state-hit,

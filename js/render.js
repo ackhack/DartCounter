@@ -171,21 +171,38 @@ function renderShanghaiNumberHighlight() {
   }
 }
 
-// Hunter: light every number a player is on (the active player's is the one
-// worth throwing, the others are the ones to hunt) and dim the rest.
+// Hunter: light up every number a player is on — the active player's own is
+// the only one they may throw at (everything else, including the numbers the
+// players ahead are on, is switched off so a stray tap can't score on the
+// wrong target). The players ahead stay lit so they can still be seen.
 function renderHunterNumberHighlight() {
-  $$('.num-btn, .special-btn').forEach(btn => btn.classList.remove('current', 'dimmed'));
-  if (!isHunter()) return;
+  // The CPU throw pass owns the panel while it throws.
+  const cpuTurn = !!state.players[state.currentPlayerIndex]?.isCpu && !state.gameOver;
+  $$('.num-btn, .special-btn').forEach(btn => {
+    btn.classList.remove('current', 'dimmed', 'off-board');
+    btn.disabled = false;
+  });
+  if (!isHunter() || cpuTurn) return;
 
-  const targets = new Set(state.players.filter(p => !p.finished).map(hunterTarget));
+  const mine = hunterTarget(state.players[state.currentPlayerIndex]);
+  const ahead = new Set(state.players.filter(p => !p.finished).map(hunterTarget));
+
+  const isMine = (n) => n === mine;
   $$('.num-btn').forEach(btn => {
     const n = Number(btn.getAttribute('data-num'));
-    btn.classList.toggle('current', targets.has(n));
-    btn.classList.toggle('dimmed', !targets.has(n));
+    btn.classList.toggle('current', isMine(n));
+    btn.classList.toggle('dimmed', !isMine(n) && ahead.has(n));
+    btn.classList.toggle('off-board', !isMine(n) && !ahead.has(n));
+    btn.disabled = !isMine(n);
   });
-  const bullOn = targets.has(BULL_NUMBER);
+  const bullMine = isMine(BULL_NUMBER);
   $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]')
-    .forEach(btn => btn.classList.toggle('current', bullOn));
+    .forEach(btn => {
+      btn.classList.toggle('current', bullMine);
+      btn.classList.toggle('dimmed', !bullMine && ahead.has(BULL_NUMBER));
+      btn.classList.toggle('off-board', !bullMine && !ahead.has(BULL_NUMBER));
+      btn.disabled = !bullMine;
+    });
 }
 
 // The throw label without the " (BUST)" marker the scoring pass appends.

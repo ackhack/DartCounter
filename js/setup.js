@@ -45,6 +45,15 @@ function setupEventListeners() {
     });
   });
 
+  // Hunter ring order
+  $$('.hunter-order-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.hunter-order-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.hunterOrder = btn.dataset.order;
+    });
+  });
+
   // X01 score selection
   $$('.score-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -136,6 +145,7 @@ function updateSetupVisibility() {
   }
   $('#cricket-options').style.display = isCricket() ? 'block' : 'none';
   $('#shanghai-options').style.display = isShanghai() ? 'block' : 'none';
+  $('#hunter-options').style.display = isHunter() ? 'block' : 'none';
 
   updateCpuUi();
 }

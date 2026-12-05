@@ -106,9 +106,12 @@ function initGame(players) {
   }
 
   // Hunter: every player starts on their own number, offset around the ring
-  // (player 0 on 1, the next on the number opposite it, and so on).
+  // (player 0 on the ring's first number, the next on the one opposite it,
+  // and so on).
   if (isHunter()) {
-    state.players.forEach((p, i) => { p.hunterIndex = (HUNTER_START - 1 + i * HUNTER_GAP) % HUNTER_CYCLE; });
+    state.players.forEach((p, i) => {
+      p.hunterIndex = (i * hunterGap()) % hunterCycle();
+    });
   }
 
   // Initialize cricket marks
