@@ -42,9 +42,10 @@ const DEFAULT_CRICKET_NUMBERS = [15, 16, 17, 18, 19, 20, BULL_NUMBER];
 const CRICKET_ORDER = [BULL_NUMBER, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,
   9, 8, 7, 6, 5, 4, 3, 2, 1];
 const CRICKET_TARGET_MARKS = 3;
-// A board of anything less is not a game — the picker keeps this many targets
-// on it (the bull is always one of them).
+// Any number is a legal cricket target, so the picker offers all of them.
 const MIN_CRICKET_NUMBERS = 2;
+// The numbers the random shortcut draws from.
+const CRICKET_RANDOM_POOL = [15, 16, 17, 18, 19, 20];
 
 function cricketNumbers() {
   return state.cricketNumbers;

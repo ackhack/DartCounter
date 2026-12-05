@@ -158,6 +158,12 @@
   font-size: 0.85rem;
 }
 
+.number-picker-summary {
+  margin-top: 0.4rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
 /* Name Inputs */
 #name-inputs {
   display: flex;

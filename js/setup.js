@@ -18,13 +18,16 @@ function setupEventListeners() {
   // and its random/reset shortcuts.
   renderCricketNumberPicker();
   $('#cricket-random-btn').addEventListener('click', () => {
-    state.cricketNumbers = shuffleNumbers(DEFAULT_CRICKET_NUMBERS);
-    updateCricketPickerButtons();
+    state.cricketNumbers = shuffleNumbers(CRICKET_RANDOM_POOL);
+    renderCricketNumbers();
   });
   $('#cricket-reset-btn').addEventListener('click', () => {
     state.cricketNumbers = [...DEFAULT_CRICKET_NUMBERS];
-    updateCricketPickerButtons();
+    renderCricketNumbers();
   });
+  // Coming back from a game: the board can have been edited since the start
+  // screen was built, so the selection is re-read on every arrival.
+  $('#back-btn').addEventListener('click', renderCricketNumbers);
 
   // CPU difficulty slider (shown while at least one CPU is on)
   const cpuSlider = $('#cpu-difficulty');
@@ -137,12 +140,16 @@ function updateSetupVisibility() {
   updateCpuUi();
 }
 
-// Every number on the board plus the bull, in strategy order — the toggle
-// buttons are rebuilt once; their selected state is what updateCricketPicker
-// re-reads.
+// Every number that can be put on the board — the bull first, then the
+// numbers descending. The bull is one of them: a board without one cannot be
+// closed, so it is on by default but a deliberate untoggle keeps it off.
+function cricketPickableNumbers() {
+  return CRICKET_ORDER.filter(n => n >= MIN_CRICKET_NUMBERS);
+}
+
 function renderCricketNumberPicker() {
   const picker = $('#cricket-number-picker');
-  CRICKET_ORDER.forEach(n => {
+  cricketPickableNumbers().forEach(n => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'num-btn';
@@ -151,32 +158,38 @@ function renderCricketNumberPicker() {
     btn.addEventListener('click', () => toggleCricketNumber(n));
     picker.appendChild(btn);
   });
+  renderCricketNumbers();
+}
+
+// The selection as it stands: buttons, the summary line and the minimum.
+function renderCricketNumbers() {
   updateCricketPickerButtons();
+  const summary = $('#cricket-numbers-summary');
+  if (summary) {
+    summary.textContent = `${cricketNumbers().length} numbers · ${
+      cricketNumbers().includes(BULL_NUMBER) ? 'with bull' : 'no bull'}`;
+  }
 }
 
 function toggleCricketNumber(n) {
   const selected = cricketNumbers().includes(n);
-  // The bull is never droppable (a board without one can't be finished), so
-  // the minimum is checked against what is left once the bull is taken out.
-  const remaining = cricketNumbers().filter(x => x !== n).length;
-  if (selected && (remaining < MIN_CRICKET_NUMBERS || n === BULL_NUMBER)) return;
+  if (selected && cricketNumbers().length <= MIN_CRICKET_NUMBERS) return;
   const next = selected
     ? cricketNumbers().filter(x => x !== n)
     : [...cricketNumbers(), n];
   state.cricketNumbers = CRICKET_ORDER.filter(x => next.includes(x));
-  updateCricketPickerButtons();
+  renderCricketNumbers();
 }
 
-// Selected buttons mirror the current board; the bull and the last remaining
-// number get disabled (the bull can't be dropped — a board without one can't
-// be finished, and two numbers is the minimum).
+// Selected buttons mirror the current board; at the minimum the ones that
+// would drop the board below it are disabled (the bull among them).
 function updateCricketPickerButtons() {
   const numbers = cricketNumbers();
-  const minOthers = numbers.length - 1 < MIN_CRICKET_NUMBERS;
+  const locked = numbers.length <= MIN_CRICKET_NUMBERS;
   $$('#cricket-number-picker .num-btn').forEach(btn => {
     const n = Number(btn.getAttribute('data-cricket-num'));
     btn.classList.toggle('active', numbers.includes(n));
-    btn.disabled = n === BULL_NUMBER || (minOthers && numbers.includes(n));
+    btn.disabled = locked && numbers.includes(n);
   });
 }
 
