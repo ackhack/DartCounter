@@ -189,7 +189,30 @@ function backToSetup() {
   state.gameStarted = false;
   state.gameOver = false;
   showScreen('setup');
+  renderSetupRoster();
   refreshSetupColors();
+}
+
+// The start screen's rows mirror the game that just ended: the same players,
+// loser first and winner last, ready to throw the next one. The rows are
+// rebuilt from the played roster rather than from the old rows, so a player
+// who added or removed one keeps that change.
+function renderSetupRoster() {
+  if (!state.players.length) return;
+  const roster = [...state.players].sort((a, b) => b.lastGamePosition - a.lastGamePosition);
+  const container = $('#name-inputs');
+  container.innerHTML = '';
+  roster.forEach((p, i) => {
+    const row = createPlayerRow(i);
+    const input = row.querySelector('.name-input');
+    // Generated names stand in for nobody — leave them for the user to fill in.
+    if (!isDefaultPlayerName(p.name)) input.value = p.name;
+    if (p.isCpu) row.querySelector('.cpu-toggle-btn').classList.add('active');
+    container.appendChild(row);
+  });
+  syncCountButtons(roster.length);
+  updateRemoveButtons();
+  updateCpuUi();
 }
 
 function showScreen(name) {
