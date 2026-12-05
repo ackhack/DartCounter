@@ -211,6 +211,7 @@ let cpuPlan = null;
 function cpuNextPlannedDart(player) {
   if (isCricket()) return cpuCricketIdeal(player);
   if (isShanghai()) return cpuShanghaiIdeal();
+  if (isHunter()) return cpuHunterIdeal(player);
 
   if (!cpuPlan || cpuPlan[0] !== player.score) {
     const finish = CPU_CHECKOUT_CHART[player.score];
@@ -297,6 +298,13 @@ function cpuShanghaiIdeal() {
     mult = shanghaiWinAimMult(hits);
   }
   if (mult !== null) return shanghaiMultToken(target, mult);
+  return target === BULL_NUMBER ? 'BE' : 'T' + target;
+}
+
+// The field the CPU aims at in hunter: the triple of the number it stands on —
+// the only dart that walks it on (or takes it past somebody standing there).
+function cpuHunterIdeal(player) {
+  const target = hunterTarget(player);
   return target === BULL_NUMBER ? 'BE' : 'T' + target;
 }
 

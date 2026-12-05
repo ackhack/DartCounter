@@ -42,7 +42,7 @@ function buildPlayerEntry(entry) {
 
   const body = document.createElement('div');
   body.className = 'stats-entry-body';
-  ['x01', 'cricket', 'shanghai'].forEach((mode) => {
+  ['x01', 'cricket', 'shanghai', 'hunter'].forEach((mode) => {
     const section = renderModeSection(entry, mode);
     if (section) body.appendChild(section);
   });
@@ -61,7 +61,7 @@ function renderModeSection(entry, mode) {
   const m = entry.modes[mode];
   if (!m || m.gamesPlayed === 0) return null;
   const isX01 = mode === 'x01';
-  const modeTitles = { x01: 'X01', cricket: 'Cricket', shanghai: 'Shanghai' };
+  const modeTitles = { x01: 'X01', cricket: 'Cricket', shanghai: 'Shanghai', hunter: 'Hunter' };
   // Shared first six cards, then mode-specific skill markers: X01 gets
   // 180s + T20s; cricket/shanghai get best leg (highest single-game
   // score) + avg counting hits (darts on the scoring target, T = 3 /
@@ -81,7 +81,9 @@ function renderModeSection(entry, mode) {
     ] : [
       mode === 'cricket'
         ? { value: m.bullDarts, label: 'Bull Darts' }
-        : { value: m.instantWins, label: 'Instant Wins' },
+        : mode === 'shanghai'
+          ? { value: m.instantWins, label: 'Instant Wins' }
+          : { value: m.bullDarts, label: 'Bull Darts' },
       { value: m.bestGame, label: 'Best Leg' },
       { value: m.avgCountingHits, label: 'Avg Counting Hits' }
     ])
@@ -154,7 +156,10 @@ function coloredName(name) {
 
 function buildRecentGameRow(g) {
   const date = new Date(g.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  const modeLabel = g.mode === 'x01' ? `X01 ${g.x01Start}` : g.mode === 'shanghai' ? 'Shanghai' : 'Cricket';
+  const modeLabel = g.mode === 'x01' ? `X01 ${g.x01Start}`
+    : g.mode === 'shanghai' ? 'Shanghai'
+      : g.mode === 'hunter' ? 'Hunter'
+        : 'Cricket';
   const scores = g.results.map(r => `${coloredName(r.name)} ${r.score}`).join(' · ');
 
   const row = document.createElement('div');
@@ -173,5 +178,6 @@ function buildRecentGameRow(g) {
 function totalGames(entry) {
   return (entry.modes.x01 ? entry.modes.x01.gamesPlayed : 0)
     + (entry.modes.cricket ? entry.modes.cricket.gamesPlayed : 0)
-    + (entry.modes.shanghai ? entry.modes.shanghai.gamesPlayed : 0);
+    + (entry.modes.shanghai ? entry.modes.shanghai.gamesPlayed : 0)
+    + (entry.modes.hunter ? entry.modes.hunter.gamesPlayed : 0);
 }

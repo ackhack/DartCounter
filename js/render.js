@@ -82,6 +82,7 @@ function renderGame() {
 
   renderShanghaiNumberHighlight();
   renderCricketNumberHighlight();
+  renderHunterNumberHighlight();
 
   if (isCricket()) {
     // Player list is hidden in cricket — the scoreboard carries names,
@@ -103,6 +104,8 @@ function getModeSpecificDisplay(player) {
     }
   } else if (isShanghai()) {
     return modeTargetHtml(currentShanghaiTarget());
+  } else if (isHunter()) {
+    return modeTargetHtml(hunterTarget(player));
   } else if (isCricket()) {
     const target = cricketSuggestedNumber(player);
     if (target !== null) {
@@ -166,6 +169,23 @@ function renderShanghaiNumberHighlight() {
     });
     bullBtns.forEach(btn => btn.classList.add('dimmed'));
   }
+}
+
+// Hunter: light every number a player is on (the active player's is the one
+// worth throwing, the others are the ones to hunt) and dim the rest.
+function renderHunterNumberHighlight() {
+  $$('.num-btn, .special-btn').forEach(btn => btn.classList.remove('current', 'dimmed'));
+  if (!isHunter()) return;
+
+  const targets = new Set(state.players.filter(p => !p.finished).map(hunterTarget));
+  $$('.num-btn').forEach(btn => {
+    const n = Number(btn.getAttribute('data-num'));
+    btn.classList.toggle('current', targets.has(n));
+    btn.classList.toggle('dimmed', !targets.has(n));
+  });
+  const bullOn = targets.has(BULL_NUMBER);
+  $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]')
+    .forEach(btn => btn.classList.toggle('current', bullOn));
 }
 
 // The throw label without the " (BUST)" marker the scoring pass appends.
@@ -303,7 +323,9 @@ function renderPlayers() {
       card.style.borderColor = p.color;
     }
 
-    const scoreText = isX01() ? p.score : `${p.runs} points`;
+    const scoreText = isX01() ? p.score
+      : isHunter() ? `on ${hunterTarget(p)}`
+      : `${p.runs} points`;
 
     // Last 5 completed turns of this player, newest first.
     // The in-progress turn is already visible in the big active player card.

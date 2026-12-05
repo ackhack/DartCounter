@@ -72,7 +72,7 @@ function submitScore(forcedMult) {
       // Cricket: the board before each dart — a T20 that only scored 1 mark
       // and a later T20 that only scored points cannot be told apart from
       // the dart itself, so undo restores what the dart actually changed.
-      _marks: [], _runs: []
+      _marks: [], _runs: [], _hunter: []
     };
   }
 
@@ -80,8 +80,14 @@ function submitScore(forcedMult) {
   let bust = false;
   let cricketResult = isCricket() ? null : undefined;
   let shanghaiResult = isShanghai() ? null : undefined;
+  let hunterResult = isHunter() ? null : undefined;
   if (isX01()) {
     bust = processX01Score(player, throwValue * mult);
+  } else if (isHunter()) {
+    hunterResult = processHunterScore(player, throwValue, mult);
+    if (hunterResult) {
+      state._currentPlayerTurn._hunter.push(hunterResult);
+    }
   } else if (isCricket()) {
     state._marksBefore = cricketMarksSnapshot(player);
     state._runsBefore = player.runs;
@@ -119,8 +125,8 @@ function submitScore(forcedMult) {
     }
   } else {
     //Track if this dart scored points (closed a number in cricket, hit the
-    //current target in shanghai)
-    const scoredResult = cricketResult || shanghaiResult;
+    //current target in shanghai, walked the ring in hunter)
+    const scoredResult = cricketResult || shanghaiResult || hunterResult;
     if (scoredResult) {
       state._currentPlayerTurn._scoring[state.throwCount - 1] = scoredResult.scored;
       console.log("" + state.throwCount + " " + scoredResult.scored)
@@ -157,7 +163,7 @@ function submitScore(forcedMult) {
       turnTotal = state._currentPlayerTurn.values.reduce((sum, val, _) => sum + val[2], 0);
     }
   } else {
-    // Cricket/Shanghai: only count points from darts that hit a scoring number
+    // Cricket/Shanghai/Hunter: only darts that hit a scoring number count.
     turnTotal = state._currentPlayerTurn.values.reduce((sum, val, i) => {
       if (state._currentPlayerTurn._scoring && state._currentPlayerTurn._scoring[i] > 0) return sum + state._currentPlayerTurn._scoring[i];
       return sum;
@@ -342,6 +348,40 @@ function cricketMultiplePlayerFinish() {
       }
     });
   } while (anyFinished);
+}
+
+// Hunter — a dart on your own target walks you one number around the ring;
+// a dart on the target of the player directly ahead of you overtakes them and
+// takes their place (they are out of the game). Overtaking everybody leaves
+// you the last one standing, which ends the game.
+function processHunterScore(player, value, multiplier) {
+  const target = hunterTarget(player);
+  const scored = value === target ? value * multiplier : 0;
+  if (scored) player.runs += scored;
+
+  const event = { scored, walkedOn: false, overtaken: null };
+
+  if (value === target) {
+    player.hunterIndex++;
+    event.walkedOn = true;
+  } else {
+    const ahead = hunterPlayerAhead(player);
+    if (ahead && value === hunterTarget(ahead)) {
+      // Ranked below the passer, who is still in the hunt.
+      ahead.finished = true;
+      ahead.currentGamePosition = state.players.filter(p => !p.finished).length;
+      // Take their place on the ring and walk on to the next number.
+      player.hunterIndex = ahead.hunterIndex + 1;
+      event.overtaken = ahead.id;
+    }
+  }
+
+  // Nobody left to hunt — the passer is the winner.
+  if (state.players.every(p => p === player || p.finished)) {
+    player.finished = true;
+    player.currentGamePosition = 1;
+  }
+  return event;
 }
 
 function processShanghaiScore(player, value, multiplier) {

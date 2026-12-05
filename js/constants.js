@@ -76,6 +76,37 @@ function shuffleNumbers(numbers) {
 const SHANGHAI_TARGETS = [];
 for (let i = 1; i <= 20; i++) SHANGHAI_TARGETS.push(i);
 SHANGHAI_TARGETS.push(BULL_NUMBER);
+// Hunter (plans/hunterGamemode.txt): every player walks the same ring of
+// numbers, offset around the board. Player 0 starts on 1, the next on the
+// number opposite it (19), each further one HUNTER_GAP around the ring.
+const HUNTER_START = 1;
+const HUNTER_OPPOSITE = 19;
+
+// The ring hunter walks: the bull sits between 20 and 1.
+const HUNTER_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,
+  17, 18, 19, 20, BULL_NUMBER];
+const HUNTER_CYCLE = HUNTER_ORDER.length;
+// How far apart consecutive players start — the opposite side of the board.
+const HUNTER_GAP = ((HUNTER_ORDER.indexOf(HUNTER_OPPOSITE) - HUNTER_ORDER.indexOf(HUNTER_START))
+  % HUNTER_CYCLE + HUNTER_CYCLE) % HUNTER_CYCLE;
+
+// The target the player is on — their offset around the ring.
+function hunterTarget(player) {
+  return HUNTER_ORDER[(((player.hunterIndex % HUNTER_CYCLE) + HUNTER_CYCLE) % HUNTER_CYCLE)];
+}
+
+// The unfinished player furthest round the ring — the one to catch.
+function hunterPlayerAhead(player) {
+  return state.players
+    .filter(p => p !== player && !p.finished)
+    .sort((a, b) => hunterProgress(b) - hunterProgress(a))[0] || null;
+}
+
+// How far the player has walked around the ring — the hunter ranking.
+function hunterProgress(player) {
+  return Math.max(0, player.hunterIndex | 0);
+}
+
 const MIN_PLAYERS = 2;
 const SCORES_PER_TURN = 3;
 const MAX_X01_TURN = 180;
@@ -95,6 +126,10 @@ function isCricket() {
 
 function isShanghai() {
   return state.mode === 'shanghai';
+}
+
+function isHunter() {
+  return state.mode === 'hunter';
 }
 
 function currentShanghaiTarget() {

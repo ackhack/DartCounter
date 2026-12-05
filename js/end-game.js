@@ -63,6 +63,9 @@ function renderResultsModal(results) {
     } else if (isShanghai()) {
       details = `<span>${p.finished ? '🏆 Instant win' : 'Finished'}</span>
                  <span>${p.runs} points | ${p.turns} darts</span>`;
+    } else if (isHunter()) {
+      details = `<span>${p.finished ? '🏆 Won the hunt' : 'Out'}</span>
+                 <span>${p.runs} points | ${p.turns} darts</span>`;
     } else {
       details = `<span>${p.finished ? '✓ Closed' : 'In progress'}</span>
                  <span>${p.runs} points | ${p.turns} turns</span>`;

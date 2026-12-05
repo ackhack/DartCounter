@@ -70,6 +70,12 @@ function clearInput() {
   updateMultiplierPreview();
 }
 
+// Every number a hunter player is on — the active player's is the one worth
+// throwing, the others are the ones to hunt (see renderHunterNumberHighlight).
+function playerAimTargets() {
+  return new Set(state.players.filter(p => !p.finished).map(hunterTarget));
+}
+
 function updateMultiplierPreview() {
   // X01 previews every number; Shanghai only the current target (the only
   // one that scores); in cricket the multiplier adds marks, not a score.
@@ -78,7 +84,8 @@ function updateMultiplierPreview() {
   const mult = input.multiplier;
   $$('.num-btn').forEach(btn => {
     const num = parseInt(btn.dataset.num);
-    const show = mult > 1 && (isX01() || (isShanghai() && num === currentShanghaiTarget()));
+    const show = mult > 1 && (isX01() || (isShanghai() && num === currentShanghaiTarget())
+    || (isHunter() && playerAimTargets().has(num)));
     if (show) {
       btn.dataset.multPreview = String(num * mult);
     } else {
@@ -118,6 +125,7 @@ function playerAimDart(player, dartsLeft) {
   // The bridge can still post a dart in the 3s window after the bull round
   // finished — no current target anymore, so no aim either.
   if (isShanghai() && state.shanghaiIndex < SHANGHAI_TARGETS.length) return cpuShanghaiIdeal();
+  if (isHunter() && player) return cpuHunterIdeal(player);
   return DEFAULT_PLAYER_AIM;
 }
 

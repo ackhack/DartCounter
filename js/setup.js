@@ -109,7 +109,7 @@ function toggleFullscreen() {
 }
 
 function updateSetupVisibility() {
-  const modeNames = { x01: 'X01', cricket: 'Cricket', shanghai: 'Shanghai' };
+  const modeNames = { x01: 'X01', cricket: 'Cricket', shanghai: 'Shanghai', hunter: 'Hunter' };
   $('#game-mode-label').textContent = modeNames[state.mode] || state.mode;
 
   const x01Opts = $('#x01-options');

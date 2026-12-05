@@ -69,6 +69,7 @@ function startFirstGame() {
       runs: 0,
       marks: {},
       finished: false,
+      hunterIndex: i,
       currentGamePosition: 0,
       isCpu
     };
@@ -100,6 +101,7 @@ function replayGame() {
     runs: 0,
     marks: {},
     finished: false,
+    hunterIndex: p.hunterIndex,
     currentGamePosition: 0,
     isCpu: p.isCpu
   })));
@@ -118,6 +120,12 @@ function initGame(players) {
   // Initialize shanghai target progression
   state.shanghaiIndex = 0;
   state.shanghaiTurnsAtNumber = 0;
+
+  // Hunter: every player starts on their own number, offset around the ring
+  // (player 0 on 1, the next on the number opposite it, and so on).
+  if (isHunter()) {
+    state.players.forEach((p, i) => { p.hunterIndex = (HUNTER_START - 1 + i * HUNTER_GAP) % HUNTER_CYCLE; });
+  }
 
   // Initialize cricket marks
   if (isCricket()) {

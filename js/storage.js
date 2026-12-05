@@ -183,7 +183,7 @@ function cricketBoardNumbers(game) {
 
 // Everything the stats screen shows per player, derived from the full
 // game records — nothing per-player is persisted. Returns
-// { [name.toLowerCase()]: { name, modes: { x01, cricket, shanghai } } }.
+// { [name.toLowerCase()]: { name, modes: { x01, cricket, shanghai, hunter } } }.
 // CPU players and anonymous "Player N" names get no entry (their turns
 // are still in the records — the record is the full game).
 // Pre-full-record summary games (no turns array) are skipped.
@@ -203,7 +203,8 @@ function derivePlayerStats(games) {
           modes: {
             x01: emptyModeBucket(),
             cricket: emptyModeBucket(),
-            shanghai: emptyModeBucket()
+            shanghai: emptyModeBucket(),
+            hunter: emptyModeBucket()
           }
         };
       }
@@ -227,7 +228,7 @@ function accumulateGameStats(m, game, playerIdx, player) {
   // Best Leg = highest single-game score. In Shanghai `finished` is only
   // ever set by the S+D+T instant win, so finished && winner is the
   // instant-win count.
-  if (game.mode === 'cricket' || game.mode === 'shanghai') {
+  if (game.mode === 'cricket' || game.mode === 'shanghai' || game.mode === 'hunter') {
     if ((player.runs || 0) > m.bestGame) m.bestGame = player.runs;
   }
   if (game.mode === 'shanghai' && player.finished && game.winner === player.name) {

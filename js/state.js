@@ -4,11 +4,11 @@
 'use strict';
 
 let state = {
-  mode: 'x01',           // 'x01', 'cricket' or 'shanghai'
+  mode: 'x01',           // 'x01', 'cricket', 'shanghai' or 'hunter'
   x01Start: 301,
   cricketNumbers: DEFAULT_CRICKET_NUMBERS, // the cricket board (set up on the start screen)
   cpuDifficulty: 50,     // 0-100, computer opponent
-  players: [],           // [{id, name, score, turns, runs, marks, finished}]
+  players: [],           // [{id, name, score, turns, runs, marks, finished, hunterIndex}]
   currentPlayerIndex: 0,
   throwCount: 0,         // 0-2 within current turn
   round: 1,

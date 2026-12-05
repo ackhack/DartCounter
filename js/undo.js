@@ -26,6 +26,26 @@ function undoLast() {
   const turn = state._currentPlayerTurn;
   const player = state.players[state.currentPlayerIndex];
 
+  // The dart being taken back may have overtaken somebody — undo the overtake
+  // before the stats so the player it belongs to is still on the board.
+  const hunterEvent = isHunter() ? (turn._hunter && turn._hunter.pop()) : null;
+  if (hunterEvent) {
+    if (hunterEvent.walkedOn) {
+      // The dart walked the thrower on one number — step back off it.
+      if (player.hunterIndex > 0) player.hunterIndex--;
+    } else if (hunterEvent.overtaken !== null) {
+      // The dart took the player ahead out. They are back on the board, and
+      // the thrower is back where the overtake left them from: one number
+      // short of the ring position they now stand on.
+      const victim = state.players.find(p => p.id === hunterEvent.overtaken);
+      if (victim) {
+        victim.finished = false;
+        victim.currentGamePosition = 0;
+      }
+      if (player.hunterIndex > 0) player.hunterIndex--;
+    }
+  }
+
   revertPlayerStats(player, turn);
   state.throwCount = Math.max(0, state.throwCount - 1);
 
@@ -84,6 +104,15 @@ function revertPlayerStats(player, turn) {
     // Unfinish if not all marks are closed
     const stillClosed = cricketNumbers().every(n => (player.marks[n] || 0) >= CRICKET_TARGET_MARKS);
     if (!stillClosed) {
+      player.finished = false;
+      player.currentGamePosition = 0;
+    }
+  } else if (isHunter()) {
+    if (scored > 0) {
+      player.runs -= scored;
+    }
+    // Undoing a winning dart puts the winner back in the hunt.
+    if (player.finished) {
       player.finished = false;
       player.currentGamePosition = 0;
     }
