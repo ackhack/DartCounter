@@ -93,6 +93,19 @@ function setupEventListeners() {
   $$('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => submitPresetTurn(btn.dataset.turn.split(/\s+/)));
   });
+
+  // Fullscreen (mobile browsers only expose it from a user gesture)
+  $('#setup-fullscreen-btn').addEventListener('click', toggleFullscreen);
+  $('#fullscreen-btn').addEventListener('click', toggleFullscreen);
+}
+
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (document.fullscreenElement) {
+    document.exitFullscreen();
+  } else if (el.requestFullscreen) {
+    el.requestFullscreen();
+  }
 }
 
 function updateSetupVisibility() {
