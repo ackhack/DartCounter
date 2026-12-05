@@ -47,6 +47,8 @@ function revertPlayerStats(player, turn) {
   const scored = turn._scoring[dartIndex];
   const throwLabel = turn.throws.pop();
   const value = turn.values.pop();
+  const marksBefore = turn._marks && turn._marks.pop();
+  const runsBefore = turn._runs && turn._runs.pop();
 
   // Darts store their hit coordinates aligned with the throws (bust
   // auto-miss fillers come after them and carry none) — keep the list in
@@ -71,17 +73,13 @@ function revertPlayerStats(player, turn) {
       player.currentGamePosition = 0;
     }
   } else if (isCricket()) {
-    // Only subtract runs if this dart was scoring
-    if (scored > 0) {
-      player.runs -= scored;
-      console.log(scored + " removed")
+    // The dart went back to how it was before it was thrown — guessing the
+    // marks from the dart fails when the number was already closed (or
+    // closed by everybody), where a T20 scores points instead of a mark.
+    if (marksBefore) {
+      Object.assign(player.marks, marksBefore);
+      player.runs = runsBefore;
     }
-
-    //fully multiplied points minus the points that were used for scoring divided by the base value
-    //equals the amount of multiplier that was used for marks
-    const marksToRemove = Math.round((value[2] - scored) / value[0]);
-    console.log(marksToRemove)
-    player.marks[value[0]] = Math.max(0, (player.marks[value[0]] || 0) - marksToRemove);
 
     // Unfinish if not all marks are closed
     const stillClosed = cricketNumbers().every(n => (player.marks[n] || 0) >= CRICKET_TARGET_MARKS);

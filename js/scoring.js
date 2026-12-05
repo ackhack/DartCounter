@@ -68,7 +68,11 @@ function submitScore(forcedMult) {
       startingScore: player.score,
       startingRuns: player.runs,
       // Shanghai: which target this turn was played on (undo restores it)
-      shanghaiIndex: state.shanghaiIndex
+      shanghaiIndex: state.shanghaiIndex,
+      // Cricket: the board before each dart — a T20 that only scored 1 mark
+      // and a later T20 that only scored points cannot be told apart from
+      // the dart itself, so undo restores what the dart actually changed.
+      _marks: [], _runs: []
     };
   }
 
@@ -79,6 +83,8 @@ function submitScore(forcedMult) {
   if (isX01()) {
     bust = processX01Score(player, throwValue * mult);
   } else if (isCricket()) {
+    state._marksBefore = cricketMarksSnapshot(player);
+    state._runsBefore = player.runs;
     cricketResult = processCricketScore(player, throwValue, mult);
   } else if (isShanghai()) {
     shanghaiResult = processShanghaiScore(player, throwValue, mult);
@@ -87,6 +93,10 @@ function submitScore(forcedMult) {
   // Update the current turn object with the throw result
   state._currentPlayerTurn.throws.push(bust ? `${throwLabel} (BUST)` : throwLabel);
   state._currentPlayerTurn.values.push([throwValue, mult, throwValue * mult]);
+  if (cricketResult) {
+    state._currentPlayerTurn._marks.push(state._marksBefore);
+    state._currentPlayerTurn._runs.push(state._runsBefore);
+  }
 
   // Append-only throw tape. Only real inputted darts land here (the auto-miss
   // fillers pushed below on a bust bypass this), and undo never removes them.
@@ -265,6 +275,14 @@ function processX01Score(player, value) {
   }
 
   return false;
+}
+
+// Cricket — a copy of the player's marks, the state before a dart is scored
+// (undo restores it instead of guessing from the dart).
+function cricketMarksSnapshot(player) {
+  const marks = {};
+  cricketNumbers().forEach(n => { marks[n] = player.marks[n] || 0; });
+  return marks;
 }
 
 function processCricketScore(player, value, multiplier) {
