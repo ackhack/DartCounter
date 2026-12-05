@@ -51,11 +51,6 @@ index.html            Single page: setup / game / stats screens + end modal
 css/                  base, setup, game, modal, stats styles
 js/
   constants.js        Storage keys, colors, shared game constants
-  mode-registry.js    MODES hook table + mode() + shared mode helpers
-  mode-x01.js         X01 rules: checkout chart, plan, scoring, hint, revert
-  mode-cricket.js     Cricket rules: board, marks, scoring, marks grid, aim
-  mode-shanghai.js    Shanghai rules: target ring, scoring, instant win, aim
-  mode-hunter.js      Hunter rules: ring, overtake, scoring, highlight, aim
   polar.js            Polar board geometry, CPU aim simulation, end-screen boards
   cpu.js              CPU turn driver (aims come from the mode files)
   storage.js          localStorage, stats schema + migration
@@ -70,6 +65,12 @@ js/
   end-game.js         Results, stats update
   dartit-bridge.js    App side of the DartIt bridge
   main.js             init()
+  modes/              one file per game mode — each registers into MODES
+    mode-registry.js  MODES hook table + mode() + shared mode helpers
+    mode-x01.js       X01 rules: checkout chart, plan, scoring, hint, revert
+    mode-cricket.js   Cricket rules: board, marks, scoring, marks grid, aim
+    mode-shanghai.js  Shanghai rules: target ring, scoring, instant win, aim
+    mode-hunter.js    Hunter rules: ring, overtake, scoring, highlight, aim
 plugin/dartit-bridge/ Chrome extension (MV3) for dartit.net auto-scoring
 ```
 

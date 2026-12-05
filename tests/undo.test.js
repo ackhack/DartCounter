@@ -30,7 +30,7 @@ const localStorage = {
   removeItem() {}
 };
 
-const SRC = ['constants.js', 'mode-registry.js', 'mode-x01.js', 'mode-cricket.js', 'mode-shanghai.js', 'mode-hunter.js', 'state.js', 'polar.js', 'render.js', 'cpu.js',
+const SRC = ['constants.js', 'modes/mode-registry.js', 'modes/mode-x01.js', 'modes/mode-cricket.js', 'modes/mode-shanghai.js', 'modes/mode-hunter.js', 'state.js', 'polar.js', 'render.js', 'cpu.js',
   'scoring.js', 'undo.js', 'input.js', 'game-flow.js', 'storage.js']
   .map((f) => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'))
   .join('\n');

@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-['constants.js', 'mode-registry.js', 'mode-cricket.js', 'mode-shanghai.js', 'polar.js', 'render.js', 'cpu.js'].forEach((f) => {
+['constants.js', 'modes/mode-registry.js', 'modes/mode-cricket.js', 'modes/mode-shanghai.js', 'polar.js', 'render.js', 'cpu.js'].forEach((f) => {
   vm.runInThisContext(
     fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'),
     { filename: f }
