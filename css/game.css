@@ -62,6 +62,20 @@
   color: var(--text-muted);
 }
 
+/* Bust marker in the header (see renderTurnStatus) — kept out of the
+   throw slots so the dart labels stay at full size. */
+.turn-status {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--danger);
+  background: var(--bg-input);
+  border: 1px solid var(--danger);
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  white-space: nowrap;
+}
+
 #finish-count {
   font-size: 0.7rem;
   color: var(--success);

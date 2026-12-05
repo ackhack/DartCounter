@@ -27,6 +27,10 @@ function renderGame() {
     $('#finish-count').textContent = remaining > 1 ? `${remaining} Players left` : '';
   }
 
+  // Bust lives in the header instead of the throw slots: the slots are sized
+  // for the dart labels alone and a "(BUST)" suffix blows them up.
+  renderTurnStatus();
+
   // Active player name — the card's border/glow color comes from the same
   // player color; fall back to the neutral border when there is none.
   const activeNameEl = $('#active-player-name');
@@ -65,7 +69,7 @@ function renderGame() {
   for (let i = 0; i < SCORES_PER_TURN; i++) {
     const slot = $(`#throw-${i}`);
     if (i < throwsToShow.length) {
-      slot.textContent = throwsToShow[i];
+      slot.textContent = stripBust(throwsToShow[i]);
       slot.classList.add('filled');
     } else {
       slot.innerHTML = '<span class="throw-empty">-</span>';
@@ -161,6 +165,22 @@ function renderShanghaiNumberHighlight() {
       if (btn.dataset.special !== '0') btn.classList.add('dimmed');
     });
   }
+}
+
+// The throw label without the " (BUST)" marker the scoring pass appends.
+function stripBust(label) {
+  return label.replace(' (BUST)', '');
+}
+
+// Header status slot — the bust indicator. X01 only, so it stays empty
+// (and collapsed) in cricket and shanghai.
+function renderTurnStatus() {
+  const el = $('#turn-status');
+  const turn = state._currentPlayerTurn;
+  const busted = !state.gameOver && isX01() && !!turn
+    && turn.throws.some(t => t.includes('BUST'));
+  el.textContent = busted ? '💥 BUST' : '';
+  el.style.display = busted ? '' : 'none';
 }
 
 // Throw History tape — every inputted dart as a small chip, oldest on the
