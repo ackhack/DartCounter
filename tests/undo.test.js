@@ -97,6 +97,16 @@ function throwAt(index, tokens) {
   for (const t of tokens) dart(t);
 }
 
+// Hand the turn on to `index` the way submitScore does — the turn just thrown
+// is history and the rotation moves past anybody who went out.
+function handTurnOver(index) {
+  const t = state._currentPlayerTurn;
+  state._currentPlayerTurn = null;
+  state.history.push(t);
+  state.throwCount = 0;
+  state.currentPlayerIndex = index;
+}
+
 test('x01: undoing the finishing dart puts the player back in', () => {
   newGame('x01');
   turn(['T20', 'T20', 'T20']);
@@ -117,9 +127,23 @@ test('x01: undoing the finishing dart puts the player back in', () => {
   throwAt(0, ['5', '5', '5']);
   assert.equal(state.players[0].finished, true, 'the dart finished the player');
 
+  // p1 throws on after p0 went out, then the turn passes back round.
+  throwAt(1, ['T20', 'T20', 'T20']);
+  handTurnOver(0);
+
+  // Undo reaches back over p1's whole turn to the turn that went out, so p0
+  // is in the game again — they have not played since they finished.
+  for (let i = 0; i < 3; i++) undoLast();
   undoLast();
   assert.equal(state.players[0].finished, false, 'undo puts them back in the game');
-  assert.equal(state.players[0].score, 5);
+  assert.equal(state.players[0].score, 5, 'the finishing dart is taken back');
+  assert.equal(state.currentPlayerIndex, 0, 'the turn is handed to the player who went out');
+
+  // Their remaining darts come back one at a time, and undo keeps walking back
+  // through the turns before it — 26 left at the checkout, then the turn that
+  // opened it, then the 176.
+  for (let i = 0; i < 7; i++) undoLast();
+  assert.equal(state.players[0].score, 176, 'undo walks back to the turn before');
 });
 
 test('cricket: undoing a finish brings the player back in', () => {
