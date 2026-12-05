@@ -53,11 +53,6 @@ function setupEventListeners() {
 
   // End game buttons
   $('#back-btn').addEventListener('click', backToSetup);
-  // Manual end is destructive (finalizes stats) — confirm. The automatic
-  // game-over path in submitScore is the real finish and stays unguarded.
-  $('#end-game-btn').addEventListener('click', () => {
-    if (confirm('End this game now? Current scores will be finalized and saved to stats.')) endGame();
-  });
   $('#replay-btn').addEventListener('click', replayGame);
   $('#back-to-setup-btn').addEventListener('click', backToSetup);
   // Stop the auto-restart countdown and stay on the results modal.
