@@ -97,48 +97,23 @@ function initGame(players) {
   // Initialize players
   state.players = players;
 
-  // Initialize shanghai target progression
+  // Shanghai's target progression starts from scratch.
   state.shanghaiIndex = 0;
   state.shanghaiTurnsAtNumber = 0;
-  // A random order is drawn once per game, so the game is replayable as played.
-  if (isShanghai() && state.shanghaiOrder === 'random') {
-    state.shanghaiTargets = shuffleNumbers(SHANGHAI_TARGETS);
-  }
 
-  // Hunter: every player starts on their own number, offset around the ring
-  // (player 0 on the ring's first number, the next on the one opposite it,
-  // and so on).
-  if (isHunter()) {
-    state.players.forEach((p, i) => {
-      p.hunterIndex = (i * hunterGap()) % hunterCycle();
-    });
-  }
+  // The mode sets up what it needs for this game (draws, ring offsets,
+  // marks), shapes the input panel around it, and resets anything a previous
+  // game's layout hid.
+  const m = mode();
+  if (m.init) m.init();
+  if (m.boardLayout) m.boardLayout();
+  if (m.setBoardLayout) m.setBoardLayout();
+  $$('.num-btn').forEach(btn => { btn.style.display = ''; });
+  $('.number-grid').classList.remove('cricket-grid');
 
-  // Initialize cricket marks
-  if (isCricket()) {
-    state.players.forEach(p => {
-      p.marks = {};
-      cricketNumbers().forEach(n => p.marks[n] = 0);
-    });
-  }
-
-  // Only the numbers on the cricket board are targetable — hide the rest and
-  // give the grid as many columns as the board has numbers, up to the 5 of
-  // the full pad, so it never strands a lone button on a row of its own.
-  const numbers = cricketNumbers();
-  $$('.num-btn').forEach(btn => {
-    btn.style.display = isCricket() && !numbers.includes(parseInt(btn.dataset.num)) ? 'none' : '';
-  });
-  $('.number-grid').classList.toggle('cricket-grid', isCricket());
-  $('.number-grid').style.setProperty('--cricket-cols', String(Math.min(numbers.length, 5)));
-
-  // Cricket: the scoreboard replaces the active card and the player list
-  // entirely (names, marks and points all live in the grid), so hide both and
-  // let the grid take the panel's full height.
-  setCricketLayout();
-
-  // Quick-turn presets are X01 checkout combos — hide them in the other modes.
-  $('#preset-section').style.display = (isX01()) ? '' : 'none';
+  // Quick-turn presets are X01 checkout combos — hide them where they do not
+  // apply.
+  $('#preset-section').style.display = m.showPresets ? '' : 'none';
 
   state.currentPlayerIndex = 0;
   state.throwCount = 0;

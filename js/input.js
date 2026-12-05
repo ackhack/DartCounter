@@ -70,23 +70,14 @@ function clearInput() {
   updateMultiplierPreview();
 }
 
-// Every number a hunter player is on — the active player's is the only one
-// they may throw at, the others are the ones ahead (see
-// renderHunterNumberHighlight).
-function playerAimTargets() {
-  return new Set(state.players.filter(p => !p.finished).map(hunterTarget));
-}
-
 function updateMultiplierPreview() {
-  // X01 previews every number; Shanghai only the current target (the only
-  // one that scores); in cricket the multiplier adds marks, not a score.
-  // A pending multiplier (>1) only exists right after Double/Triple is
-  // pressed, before a number, so this is the state the preview describes.
+  // Which numbers show what a pending multiplier would be worth. A pending
+  // multiplier (>1) only exists right after Double/Triple is pressed, before
+  // a number, so that is the state the preview describes.
   const mult = input.multiplier;
   $$('.num-btn').forEach(btn => {
     const num = parseInt(btn.dataset.num);
-    const show = mult > 1 && (isX01() || (isShanghai() && num === currentShanghaiTarget())
-    || (isHunter() && playerAimTargets().has(num)));
+    const show = mult > 1 && mode().multPreview(num, mult);
     if (show) {
       btn.dataset.multPreview = String(num * mult);
     } else {
@@ -102,32 +93,16 @@ function updateUndoButton() {
   $('#next-btn').disabled = !state.gameStarted || state.gameOver;
 }
 
-// Default ideal for a dart with no recorded aim and no X01 checkout
-// suggestion: the standard primary target.
+// Default ideal for a dart with no recorded aim: the standard primary target.
 const DEFAULT_PLAYER_AIM = 'T20';
 
-// The field a player was aiming at when their next dart lands:
-//   X01      — the first dart of the checkout suggestion (CPU_CHECKOUT_CHART,
-//              the same hint the active player card shows, gated the same
-//              way: only when the whole checkout fits in the remaining darts)
-//   cricket  — the CPU's aim (triple of the suggested number, see
-//              cpuCricketIdeal, js/cpu.js)
-//   Shanghai — the CPU's aim (win-combo multiplier or triple for points,
-//              see cpuShanghaiIdeal, js/cpu.js)
-//   else     — DEFAULT_PLAYER_AIM (js/polar.js)
-// applyThrowToken (js/input.js) stamps this on bridge darts at throw time;
-// CPU darts carry their own planned field as the aim instead.
+// The field a player was aiming at when their next dart lands — the mode's
+// own suggestion (its checkout plan, suggested number, current target, ring
+// position). applyThrowToken (js/input.js) stamps this on bridge darts at
+// throw time; CPU darts carry their own planned field as the aim instead.
 function playerAimDart(player, dartsLeft) {
-  if (isX01()) {
-    const checkout = player ? CPU_CHECKOUT_CHART[player.score] : null;
-    if (checkout && checkout.length <= dartsLeft) return checkout[0];
-  }
-  if (isCricket() && player) return cpuCricketIdeal(player);
-  // The bridge can still post a dart in the 3s window after the bull round
-  // finished — no current target anymore, so no aim either.
-  if (isShanghai() && state.shanghaiIndex < shanghaiTargets().length) return cpuShanghaiIdeal();
-  if (isHunter() && player) return cpuHunterIdeal(player);
-  return DEFAULT_PLAYER_AIM;
+  const aim = mode().aimDart(player, dartsLeft);
+  return aim || DEFAULT_PLAYER_AIM;
 }
 
 // Turn a single token ("T20", "D20", "20", "Bull", "BE", "0") into the

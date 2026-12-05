@@ -136,16 +136,12 @@ function toggleFullscreen() {
 }
 
 function updateSetupVisibility() {
-  const modeNames = { x01: 'X01', cricket: 'Cricket', shanghai: 'Shanghai', hunter: 'Hunter' };
-  $('#game-mode-label').textContent = modeNames[state.mode] || state.mode;
-
-  const x01Opts = $('#x01-options');
-  if (x01Opts) {
-    x01Opts.style.display = isX01() ? 'block' : 'none';
-  }
-  $('#cricket-options').style.display = isCricket() ? 'block' : 'none';
-  $('#shanghai-options').style.display = isShanghai() ? 'block' : 'none';
-  $('#hunter-options').style.display = isHunter() ? 'block' : 'none';
+  // The mode names its own block on this screen and decides which block shows.
+  $('#game-mode-label').textContent = mode().label || state.mode;
+  Object.values(MODES).forEach(m => {
+    const el = $(m.optionsEl);
+    if (el) el.style.display = m === mode() ? 'block' : 'none';
+  });
 
   updateCpuUi();
 }

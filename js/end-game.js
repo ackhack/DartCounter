@@ -33,7 +33,7 @@ function endGame() {
       results: results.map((p, i) => ({
         position: i + 1,
         name: p.name,
-        score: isX01() ? p.score : p.runs,
+        score: mode().resultScore(p),
         runs: p.runs,
         turns: p.turns,
         finished: p.finished
@@ -56,20 +56,7 @@ function renderResultsModal(results) {
     const el = document.createElement('div');
     el.className = 'result-entry';
 
-    let details = '';
-    if (isX01()) {
-      details = `<span>${p.finished ? 'Finished' : 'Remaining: ' + p.score}</span>
-                 <span>${p.runs} points | ${p.turns} turns</span>`;
-    } else if (isShanghai()) {
-      details = `<span>${p.finished ? '🏆 Instant win' : 'Finished'}</span>
-                 <span>${p.runs} points | ${p.turns} darts</span>`;
-    } else if (isHunter()) {
-      details = `<span>${p.finished ? '🏆 Won the hunt' : 'Out'}</span>
-                 <span>${p.runs} points | ${p.turns} darts</span>`;
-    } else {
-      details = `<span>${p.finished ? '✓ Closed' : 'In progress'}</span>
-                 <span>${p.runs} points | ${p.turns} turns</span>`;
-    }
+    const details = mode().resultLine(p);
 
     el.innerHTML = `
       <div class="result-rank">${i + 1}</div>
@@ -94,11 +81,7 @@ function renderResultsModal(results) {
   });
   const overallBestTurn = Math.max(...Object.values(bestTurns), 0);
 
-  // In Shanghai the "rounds" stat is how far the targets got (a full game
-  // reaches 21; an instant win stops earlier).
-  const roundsValue = isShanghai()
-    ? Math.min(state.shanghaiIndex + 1, shanghaiTargets().length)
-    : state.round;
+  const roundsValue = mode().roundsValue ? mode().roundsValue() : state.round;
 
   $('#history-summary').innerHTML = `
     <div class="history-summary">
@@ -110,11 +93,11 @@ function renderResultsModal(results) {
         </div>
         <div class="stat-card">
           <div class="stat-value">${roundsValue}</div>
-          <div class="stat-label">${isShanghai() ? 'Numbers' : 'Rounds'}</div>
+          <div class="stat-label">${mode().roundsLabel || 'Rounds'}</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">${avgRuns}</div>
-          <div class="stat-label">${isCricket() ? 'Avg Points/Turn' : 'Avg Points/Turn'}</div>
+          <div class="stat-label">Avg Points/Turn</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">${overallBestTurn}</div>

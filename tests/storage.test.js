@@ -33,7 +33,7 @@ globalThis.localStorage = {
   removeItem: (k) => { delete store[k]; }
 };
 
-['constants.js', 'cpu.js', 'polar.js', 'input.js', 'storage.js'].forEach((f) => {
+['constants.js', 'mode-registry.js', 'mode-cricket.js', 'mode-shanghai.js', 'cpu.js', 'polar.js', 'input.js', 'storage.js'].forEach((f) => {
   vm.runInThisContext(
     fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8'),
     { filename: f }

@@ -7,10 +7,12 @@ A fast, share-the-screen dart scoreboard. Built as a static web app — no build
 - **X01** (301 / 501 / 701) — instant scoring: tap a number and the dart is in. Bust detection reverts the turn.
 - **Cricket** — 15–20 + bull, 3 marks to close, points from the 4th hit, simultaneous finishes handled.
 - **Shanghai (21)** — 1 → 20 → bull; only the current number scores (single/double/triple = 1×/2×/3×), single + double + triple in one turn wins instantly, and after the bull the most points takes it.
+- **Hunter** — every player walks the same ring of the 20 numbers, offset around the board; hit the number you stand on to walk on, or the number of the player ahead of you to take them out.
 - **2–8+ players** — names persisted for quick re-selection, each player gets a stable, distinct color.
+- **Computer opponents** — any player can be a 🤖 with a 0–100 difficulty slider, in every mode.
 - **Quick turns** — one-tap presets (`T20 20 20`, `MISS MISS MISS`, common 20-20 combos).
-- **Undo** — per-dart, including busts and cricket marks.
-- **Per-player stats** — games, wins, 3-dart averages (per turn/per game), best turn, checkout %, bull darts, win rate — tracked **separately for X01, Cricket and Shanghai**, plus the last 50 games.
+- **Undo** — per-dart, including busts, cricket marks, shanghai targets and hunter overtakes.
+- **Per-player stats** — games, wins, 3-dart averages (per turn/per game), best turn, checkout %, bull darts, win rate, plus a dartboard of every recorded dart — tracked **separately for X01, Cricket, Shanghai and Hunter**. Every number is derived from the full saved game records (no cap on the list, not a rolling 50).
 - **Replay** — one tap to re-run the game with the previous winner starting last.
 - **DartIt auto-scoring** (optional) — a Chrome extension forwards every dart detected on [dartit.net](https://dartit.net) straight into the scoreboard.
 
@@ -48,14 +50,21 @@ Only recognized throws are scored (numbers 1–20 with single/double/triple, bul
 index.html            Single page: setup / game / stats screens + end modal
 css/                  base, setup, game, modal, stats styles
 js/
-  constants.js        Storage keys, colors, game constants
+  constants.js        Storage keys, colors, shared game constants
+  mode-registry.js    MODES hook table + mode() + shared mode helpers
+  mode-x01.js         X01 rules: checkout chart, plan, scoring, hint, revert
+  mode-cricket.js     Cricket rules: board, marks, scoring, marks grid, aim
+  mode-shanghai.js    Shanghai rules: target ring, scoring, instant win, aim
+  mode-hunter.js      Hunter rules: ring, overtake, scoring, highlight, aim
+  polar.js            Polar board geometry, CPU aim simulation, end-screen boards
+  cpu.js              CPU turn driver (aims come from the mode files)
   storage.js          localStorage, stats schema + migration
   state.js            Global state, input, DOM helpers
   setup.js            Setup screen logic
   game-flow.js        Start / replay / init / navigation
   input.js            On-screen input, throw tokens, presets
   undo.js             Per-dart undo
-  scoring.js          X01 & cricket scoring, busts, finishes
+  scoring.js          submitScore — dispatches to the mode, no rules of its own
   render.js           Game screen rendering
   stats-screen.js     Stats screen
   end-game.js         Results, stats update
@@ -64,4 +73,4 @@ js/
 plugin/dartit-bridge/ Chrome extension (MV3) for dartit.net auto-scoring
 ```
 
-Plain scripts with shared globals, loaded in dependency order by `index.html` — no modules, no bundler.
+Plain scripts with shared globals, loaded in dependency order by `index.html` — no modules, no bundler. Each game mode registers itself into `MODES` from its own file; the shared files ask the registry what to do instead of branching on the mode.
