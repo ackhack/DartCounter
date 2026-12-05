@@ -100,6 +100,10 @@ function initGame(players) {
   // Initialize shanghai target progression
   state.shanghaiIndex = 0;
   state.shanghaiTurnsAtNumber = 0;
+  // A random order is drawn once per game, so the game is replayable as played.
+  if (isShanghai() && state.shanghaiOrder === 'random') {
+    state.shanghaiTargets = shuffleNumbers(SHANGHAI_TARGETS);
+  }
 
   // Hunter: every player starts on their own number, offset around the ring
   // (player 0 on 1, the next on the number opposite it, and so on).

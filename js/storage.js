@@ -147,7 +147,7 @@ function x01CheckoutStats(entries, finalScore, finished) {
 // the game was played on. Shanghai: the turn's current target only.
 function countingHitsInTurn(turn, game) {
   let hits = 0;
-  const target = game.mode === 'shanghai' ? SHANGHAI_TARGETS[turn.sh] : null;
+  const target = game.mode === 'shanghai' ? shanghaiTargetAt(game, turn.sh) : null;
   const cricketBoard = game.mode === 'cricket' ? cricketBoardNumbers(game) : null;
   for (const label of turn.throws) {
     const t = String(label).replace(' (BUST)', '');
@@ -171,6 +171,18 @@ function countingHitsInTurn(turn, game) {
     if (onTarget) hits += weight;
   }
   return hits;
+}
+
+// The target a saved Shanghai game was on at a given index. Only games saved
+// with the order recorded carry it; the rest played the default 1 → bull.
+function shanghaiTargetAt(game, index) {
+  if (game.shanghaiOrder === 'down') {
+    return SHANGHAI_TARGETS[SHANGHAI_TARGETS.length - 1 - index];
+  }
+  if (game.shanghaiOrder === 'random' && Array.isArray(game.shanghaiTargets)) {
+    return game.shanghaiTargets[index];
+  }
+  return SHANGHAI_TARGETS[index];
 }
 
 // The cricket board a saved game was played on. The board is a per-game
@@ -286,6 +298,11 @@ function saveGameToHistory(result) {
     date: Date.now(),
     mode: state.mode,
     x01Start: isX01() ? state.x01Start : null,
+    // Shanghai: the order the targets were played in, so the stats can tell
+    // which number a turn was thrown at.
+    shanghaiOrder: isShanghai() ? state.shanghaiOrder : null,
+    shanghaiTargets: isShanghai() && state.shanghaiOrder === 'random'
+      ? [...shanghaiTargets()] : null,
     winner: result.winner,
     results: result.results,
     players: state.players.map(p => {

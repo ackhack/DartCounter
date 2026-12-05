@@ -17,7 +17,8 @@ let state = {
   gameStarted: false,
   gameOver: false,
   _currentPlayerTurn: null,  // transient: tracks in-progress 3-dart turn
-  shanghaiIndex: 0,      // 0-20: current target in SHANGHAI_TARGETS
+  shanghaiIndex: 0,      // 0-20: current target in the shanghai order
+  shanghaiOrder: 'up',   // 'up', 'down' or 'random' (js/constants.js)
   shanghaiTurnsAtNumber: 0 // completed turns at the current shanghai target
 };
 

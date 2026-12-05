@@ -124,7 +124,7 @@ function playerAimDart(player, dartsLeft) {
   if (isCricket() && player) return cpuCricketIdeal(player);
   // The bridge can still post a dart in the 3s window after the bull round
   // finished — no current target anymore, so no aim either.
-  if (isShanghai() && state.shanghaiIndex < SHANGHAI_TARGETS.length) return cpuShanghaiIdeal();
+  if (isShanghai() && state.shanghaiIndex < shanghaiTargets().length) return cpuShanghaiIdeal();
   if (isHunter() && player) return cpuHunterIdeal(player);
   return DEFAULT_PLAYER_AIM;
 }

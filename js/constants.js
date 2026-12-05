@@ -76,6 +76,16 @@ function shuffleNumbers(numbers) {
 const SHANGHAI_TARGETS = [];
 for (let i = 1; i <= 20; i++) SHANGHAI_TARGETS.push(i);
 SHANGHAI_TARGETS.push(BULL_NUMBER);
+
+// The targets this game plays in — 1-20 + bull, the same ring coming back
+// down, or a shuffle. A random game keeps its drawn order for the whole game
+// (state.shanghaiTargets, drawn in initGame) so replaying it plays the same
+// round; the fixed orders need no state.
+function shanghaiTargets() {
+  if (state.shanghaiOrder === 'random') return state.shanghaiTargets;
+  if (state.shanghaiOrder === 'down') return [...SHANGHAI_TARGETS].reverse();
+  return SHANGHAI_TARGETS;
+}
 // Hunter (plans/hunterGamemode.txt): every player walks the same ring of
 // numbers, offset around the board. Player 0 starts on 1, the next on the
 // number opposite it (19), each further one HUNTER_GAP around the ring.
@@ -133,7 +143,7 @@ function isHunter() {
 }
 
 function currentShanghaiTarget() {
-  return SHANGHAI_TARGETS[state.shanghaiIndex];
+  return shanghaiTargets()[state.shanghaiIndex];
 }
 
 // Generated placeholder names ("Player 1", "Player 2", ...) are anonymous:

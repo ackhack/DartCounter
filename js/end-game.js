@@ -97,7 +97,7 @@ function renderResultsModal(results) {
   // In Shanghai the "rounds" stat is how far the targets got (a full game
   // reaches 21; an instant win stops earlier).
   const roundsValue = isShanghai()
-    ? Math.min(state.shanghaiIndex + 1, SHANGHAI_TARGETS.length)
+    ? Math.min(state.shanghaiIndex + 1, shanghaiTargets().length)
     : state.round;
 
   $('#history-summary').innerHTML = `

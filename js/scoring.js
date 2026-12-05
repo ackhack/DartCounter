@@ -184,7 +184,7 @@ function submitScore(forcedMult) {
     if (state.shanghaiTurnsAtNumber >= state.players.length) {
       state.shanghaiIndex++;
       state.shanghaiTurnsAtNumber = 0;
-      if (state.shanghaiIndex >= SHANGHAI_TARGETS.length) {
+      if (state.shanghaiIndex >= shanghaiTargets().length) {
         shanghaiFinalRanking();
         const thisCount = state.throwCount;
         setTimeout(() => {

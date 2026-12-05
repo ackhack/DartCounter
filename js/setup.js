@@ -33,6 +33,15 @@ function setupEventListeners() {
     $('#cpu-difficulty-value').textContent = cpuSlider.value;
   });
 
+  // Shanghai target order
+  $$('.order-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      $$('.order-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.shanghaiOrder = btn.dataset.order;
+    });
+  });
+
   // X01 score selection
   $$('.score-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -123,6 +132,7 @@ function updateSetupVisibility() {
     x01Opts.style.display = isX01() ? 'block' : 'none';
   }
   $('#cricket-options').style.display = isCricket() ? 'block' : 'none';
+  $('#shanghai-options').style.display = isShanghai() ? 'block' : 'none';
 
   updateCpuUi();
 }

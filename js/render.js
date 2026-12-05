@@ -17,8 +17,8 @@ function renderGame() {
   // Header info
   if (isShanghai()) {
     // The "round" is the current target, not a turn counter.
-    const reached = Math.min(state.shanghaiIndex + 1, SHANGHAI_TARGETS.length);
-    $('#round-label').textContent = `Number ${reached} / ${SHANGHAI_TARGETS.length}`;
+    const reached = Math.min(state.shanghaiIndex + 1, shanghaiTargets().length);
+    $('#round-label').textContent = `Number ${reached} / ${shanghaiTargets().length}`;
     $('#finish-count').textContent = '';
   } else {
     $('#round-label').textContent = `Round ${state.round}`;
@@ -152,7 +152,7 @@ function renderShanghaiNumberHighlight() {
   const bullBtns = $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]');
   $$('.num-btn').forEach(btn => btn.classList.remove('current', 'dimmed'));
   bullBtns.forEach(btn => btn.classList.remove('current', 'dimmed'));
-  if (!isShanghai() || state.shanghaiIndex >= SHANGHAI_TARGETS.length) return;
+  if (!isShanghai() || state.shanghaiIndex >= shanghaiTargets().length) return;
 
   const target = currentShanghaiTarget();
   if (target === BULL_NUMBER) {
