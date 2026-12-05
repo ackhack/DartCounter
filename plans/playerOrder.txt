@@ -1,1 +1,0 @@
-when pressing back to setup, the order of the playes on the homescreen should be readjusted to be loser->winner. not the original one

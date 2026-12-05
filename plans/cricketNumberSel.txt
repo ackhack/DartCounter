@@ -1,4 +1,0 @@
-circket nubmer selection
-random only picks the default values
-bull should not be forced
-the number selection is not shown when starting a game and going back to the home screen

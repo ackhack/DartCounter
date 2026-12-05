@@ -1,1 +1,0 @@
-when choosing a different amount of fields to hit, the ui breaks as it expects 7 numbers
