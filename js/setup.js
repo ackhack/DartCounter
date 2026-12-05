@@ -181,16 +181,15 @@ function renderPlayerSuggestions() {
   });
 }
 
-// Show the name's stored color live in the row (input text + number badge)
-// as soon as the user types or restores a known name.
+// Show the row's name color — the input text and the number badge that stands
+// in for the player — as soon as the user types or restores a known name.
 function applyRowColor(wrapper) {
   const input = wrapper.querySelector('.name-input');
   const badge = wrapper.querySelector('.player-number');
   const color = playerColors[input.value.trim().toLowerCase()] || '';
   input.style.color = color;
   if (badge) {
-    badge.style.background = color;
-    badge.style.color = color ? '#0f0f1a' : '';
+    if (color) badge.style.setProperty('background', color);
   }
 }
 

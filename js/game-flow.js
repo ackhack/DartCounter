@@ -43,37 +43,19 @@ function startFirstGame() {
     }
   }
 
-  // Assign each name a color: keep the stored one, otherwise take the first
-  // palette color no saved player uses (colors stay unique across all of
-  // localStorage, not just this game; >16 players wraps around). A stored
-  // color another saved player already has gets reassigned and the map is
-  // updated.
-  const usedColors = new Set(Object.values(playerColors));
-  const roster = players.map(({ name, isCpu }, i) => {
-    const key = name.toLowerCase();
-    let color = playerColors[key];
-    // Collides if any *other* saved player has this color; the map is updated
-    // as we go, so this also covers players earlier in this roster.
-    const collides = color && Object.entries(playerColors).some(([k, c]) => k !== key && c === color);
-    if (!color || collides) {
-      color = PLAYER_COLORS.find(c => !usedColors.has(c)) || PLAYER_COLORS[i % PLAYER_COLORS.length];
-      playerColors[key] = color;
-      usedColors.add(color);
-    }
-    return {
-      id: i,
-      name,
-      color,
-      score: state.x01Start,
-      turns: 0,
-      runs: 0,
-      marks: {},
-      finished: false,
-      hunterIndex: i,
-      currentGamePosition: 0,
-      isCpu
-    };
-  });
+  const roster = players.map(({ name, isCpu }, i) => ({
+    id: i,
+    name,
+    color: colorForPlayer(name, i),
+    score: state.x01Start,
+    turns: 0,
+    runs: 0,
+    marks: {},
+    finished: false,
+    hunterIndex: i,
+    currentGamePosition: 0,
+    isCpu
+  }));
   savePlayerColors(playerColors);
 
   //start game with default order
@@ -168,6 +150,31 @@ function initGame(players) {
   maybeScheduleCpuDart();
 }
 
+// The color a player keeps for themselves: their stored one if no other
+// saved player already has it, otherwise the first palette color free across
+// all of localStorage (colors stay unique across saved players, not just this
+// game; past the palette they wrap). The map is written back as we go, so a
+// color freed earlier in the roster can be reused later in it.
+function colorForPlayer(name, index) {
+  const key = name.toLowerCase();
+  const stored = playerColors[key];
+  const takenByAnother = Object.entries(playerColors).some(([k, c]) => k !== key && c === stored);
+  let color = stored;
+  if (!stored || takenByAnother) {
+    color = PLAYER_COLORS.find(c => !Object.values(playerColors).includes(c))
+      || PLAYER_COLORS[index % PLAYER_COLORS.length];
+    playerColors[key] = color;
+  }
+  return color;
+}
+
+// The rows on the start screen wear their stored colors. Called on load and
+// again after every game — back to the setup screen the colors may have been
+// reassigned, so the rows can no longer be trusted to still show them.
+function refreshSetupColors() {
+  $$('.name-input-wrapper').forEach(applyRowColor);
+}
+
 function backToSetup() {
   $('#end-modal').classList.add('hidden');
   clearAutoRestart();
@@ -175,6 +182,7 @@ function backToSetup() {
   state.gameStarted = false;
   state.gameOver = false;
   showScreen('setup');
+  refreshSetupColors();
 }
 
 function showScreen(name) {
