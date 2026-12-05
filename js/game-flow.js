@@ -120,12 +120,14 @@ function initGame(players) {
   }
 
   // Only the numbers on the cricket board are targetable — hide the rest and
-  // reflow the grid to 3 columns so the default 15-20 form a tidy 2-row block.
+  // give the grid as many columns as the board has numbers, up to the 5 of
+  // the full pad, so it never strands a lone button on a row of its own.
   const numbers = cricketNumbers();
   $$('.num-btn').forEach(btn => {
     btn.style.display = isCricket() && !numbers.includes(parseInt(btn.dataset.num)) ? 'none' : '';
   });
   $('.number-grid').classList.toggle('cricket-grid', isCricket());
+  $('.number-grid').style.setProperty('--cricket-cols', String(Math.min(numbers.length, 5)));
 
   // Cricket: the scoreboard replaces the active card and the player list
   // entirely (names, marks and points all live in the grid), so hide both and

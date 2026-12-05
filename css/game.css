@@ -514,9 +514,10 @@
   gap: 0.35rem;
 }
 
-/* Cricket: only 15-20 are shown — 3 columns make a 2x3 block */
+/* Cricket: only the board's numbers are shown, so the grid's columns follow
+   the count — a wide board still reads as a grid, a small one stays big. */
 .number-grid.cricket-grid {
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(var(--cricket-cols, 3), 1fr);
 }
 
 .num-btn {
