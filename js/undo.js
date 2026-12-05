@@ -101,12 +101,20 @@ function revertPlayerStats(player, turn) {
       player.runs = runsBefore;
     }
 
-    // Unfinish if not all marks are closed
-    const stillClosed = cricketNumbers().every(n => (player.marks[n] || 0) >= CRICKET_TARGET_MARKS);
-    if (!stillClosed) {
+    // A player was out — take them back in unless the board still puts them out
+    // (they may have been closed by somebody else's dart rather than this one).
+    if (player.finished && !cricketPlayerFinished(player)) {
       player.finished = false;
       player.currentGamePosition = 0;
     }
+    // Somebody else went out on this same dart (cricket closes several players
+    // at once) — they were still in the game before it, so bring them back.
+    state.players.forEach(p => {
+      if (p !== player && p.finished && !cricketPlayerFinished(p)) {
+        p.finished = false;
+        p.currentGamePosition = 0;
+      }
+    });
   } else if (isHunter()) {
     if (scored > 0) {
       player.runs -= scored;
@@ -126,6 +134,17 @@ function revertPlayerStats(player, turn) {
     if (player.finished) {
       player.finished = false;
       player.currentGamePosition = 0;
+    }
+  }
+
+  // An instant win (shanghai's single/double/triple) outranks the finish
+  // rules above — the turn it came from is over, so the player is in again
+  // however the board looks now.
+  if (turn._instantWin) {
+    const winner = state.players.find(p => p.id === turn.playerId);
+    if (winner) {
+      winner.finished = false;
+      winner.currentGamePosition = 0;
     }
   }
 }

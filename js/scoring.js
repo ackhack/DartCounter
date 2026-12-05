@@ -117,6 +117,12 @@ function submitScore(forcedMult) {
 
   // X01 bust ends the turn — remaining darts count as misses.
   // Auto-misses count as darts (player.turns) so undoing them stays balanced.
+  // Instant win outranks the finish rules: it is the turn, not the board, that
+  // put this player out, so undo takes the whole turn off rather than judging
+  // the player against the board (which would leave them out).
+  if (shanghaiResult?.instantWin) {
+    state._currentPlayerTurn._instantWin = true;
+  }
   if (bust) {
     while (state.throwCount < SCORES_PER_TURN) {
       state._currentPlayerTurn.throws.push('MISS');
@@ -407,7 +413,7 @@ function processShanghaiScore(player, value, multiplier) {
     state.players.filter(p => p !== player).forEach(p => {
       p.currentGamePosition = state.players.filter(o => o !== player && o.runs < p.runs).length + 1;
     });
-    return { finished: true, scored };
+    return { finished: true, instantWin: true, scored };
   }
   return { finished: false, scored };
 }
