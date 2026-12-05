@@ -62,31 +62,29 @@ function startFirstGame() {
   initGame(roster);
 }
 
+// The players in the order of the last game — loser first, winner last.
+// Color and the CPU flag follow the player, not the position, across the
+// reshuffle.
+function playersInLastGameOrder() {
+  return [...state.players]
+    .sort((a, b) => b.lastGamePosition - a.lastGamePosition)
+    .map((p, i) => ({
+      id: i,
+      name: p.name,
+      color: p.color,
+      score: state.x01Start,
+      turns: 0,
+      runs: 0,
+      marks: {},
+      finished: false,
+      hunterIndex: p.hunterIndex,
+      currentGamePosition: 0,
+      isCpu: p.isCpu
+    }));
+}
+
 function replayGame() {
-  //clone players
-  const names = [...state.players];
-
-  // Sort players: loser first, winner last
-  names.sort((a, b) => {
-    return b.lastGamePosition - a.lastGamePosition;
-  });
-
-  // Manually start game with same settings but reordered players.
-  // Color and the CPU flag follow the player, not the position, across the
-  // reshuffle.
-  initGame(names.map((p, i) => ({
-    id: i,
-    name: p.name,
-    color: p.color,
-    score: state.x01Start,
-    turns: 0,
-    runs: 0,
-    marks: {},
-    finished: false,
-    hunterIndex: p.hunterIndex,
-    currentGamePosition: 0,
-    isCpu: p.isCpu
-  })));
+  initGame(playersInLastGameOrder());
 }
 
 function initGame(players) {

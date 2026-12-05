@@ -66,7 +66,13 @@ function setupEventListeners() {
   // End game buttons
   $('#back-btn').addEventListener('click', backToSetup);
   $('#replay-btn').addEventListener('click', replayGame);
-  $('#back-to-setup-btn').addEventListener('click', backToSetup);
+  // Leaving a finished game takes the last result with you: the rows come back
+  // in the order the players finished, ready to throw the next one.
+  $('#back-to-setup-btn').addEventListener('click', () => {
+    if (!state.gameOver) return backToSetup();
+    initGame(playersInLastGameOrder());
+    backToSetup();
+  });
   // Stop the auto-restart countdown and stay on the results modal.
   $('#cancel-restart-btn').addEventListener('click', clearAutoRestart);
 
