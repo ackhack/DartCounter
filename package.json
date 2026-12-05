@@ -1,0 +1,12 @@
+{
+  "name": "dartcounter",
+  "private": true,
+  "description": "Static dart scoreboard — no build step, no app dependencies",
+  "scripts": {
+    "test": "node --test tests/",
+    "test:browser": "node --test tests/browser/"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

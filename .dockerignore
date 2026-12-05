@@ -10,3 +10,4 @@ docker-compose.yml
 .dockerignore
 plugin
 plans
+node_modules

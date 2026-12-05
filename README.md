@@ -72,6 +72,15 @@ js/
     mode-shanghai.js  Shanghai rules: target ring, scoring, instant win, aim
     mode-hunter.js    Hunter rules: ring, overtake, scoring, highlight, aim
 plugin/dartit-bridge/ Chrome extension (MV3) for dartit.net auto-scoring
+tests/                unit tests — run with `node --test tests/`
+tests/browser/        end-to-end tests driving a real browser with Playwright
 ```
 
 Plain scripts with shared globals, loaded in dependency order by `index.html` — no modules, no bundler. Each game mode registers itself into `MODES` from its own file; the shared files ask the registry what to do instead of branching on the mode.
+
+## Tests
+
+Two suites, both run with Node's built-in test runner:
+
+- **Unit tests** — `node --test tests/`. Loads the app's plain scripts into a harness and exercises scoring, undo and aim logic directly. No dependencies.
+- **Browser tests** — `npm install && npx playwright install chromium`, then `npm run test:browser`. Playwright drives a real headless Chromium through the critical journeys: setup → X01 game → dart-by-dart input, bust and undo chains → finishing a game → results modal → stats persistence. The app itself stays dependency-free; the only dev dependency is Playwright.
