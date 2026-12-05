@@ -78,6 +78,7 @@ function renderGame() {
   }
 
   renderThrowLog();
+  setCricketLayout();
 
   renderShanghaiNumberHighlight();
 
@@ -195,6 +196,15 @@ function renderThrowLog() {
   el.scrollLeft = el.scrollWidth;
 }
 
+// Which panels the cricket scoreboard owns. In cricket it replaces both the
+// active player card (which only repeated the grid's Pts column) and the
+// player list, so both hide and the grid takes the whole panel.
+function setCricketLayout() {
+  $('#active-player-card').style.display = isCricket() ? 'none' : '';
+  $('#players-list').style.display = isCricket() ? 'none' : '';
+  $('#cricket-marks-grid').style.display = isCricket() ? '' : 'none';
+}
+
 // Cricket scoreboard — in cricket it replaces the player list: the header
 // row holds the numbers to hit, each player is a row with the 3 dots for
 // each number (same dot states as the old per-player preview) and their
@@ -212,9 +222,21 @@ function renderCricketMarksGrid() {
   });
   html += '<span class="marks-grid-points-label">Pts</span>';
 
-  state.players.forEach(p => {
+  const activeIdx = state.currentPlayerIndex;
+
+  state.players.forEach((p, i) => {
     if (p.finished) return;
-    html += `<span class="marks-grid-name" style="color:${p.color || ''}">${p.name}</span>`;
+
+    // The active card is hidden in cricket, so this row carries the
+    // "whose turn is it" highlight instead (same border cue as
+    // .player-card.active, in the throwing player's own color).
+    const active = i === activeIdx;
+    const color = p.color || '';
+    const activeStyle = active
+      ? `border:2px solid ${color || 'var(--accent)'};border-radius:6px;`
+      : 'border:2px solid transparent;';
+
+    html += `<span class="marks-grid-name" style="color:${color};${activeStyle}">${p.name}${p.isCpu ? ' 🤖' : ''}</span>`;
     CRICKET_NUMBERS.forEach(n => {
       const m = p.marks[n] || 0;
       let dots = '';
@@ -222,9 +244,9 @@ function renderCricketMarksGrid() {
         const dotCls = cricketAllPlayersClosed(n) ? 'closed-all' : (m >= CRICKET_TARGET_MARKS ? 'closed' : (d < m ? 'filled' : ''));
         dots += `<span class="marks-grid-dot ${dotCls}"></span>`;
       }
-      html += `<span class="marks-grid-cell">${dots}</span>`;
+      html += `<span class="marks-grid-cell" style="${activeStyle}">${dots}</span>`;
     });
-    html += `<span class="marks-grid-points${p.runs === maxRuns ? ' leading' : ''}">${p.runs}</span>`;
+    html += `<span class="marks-grid-points${p.runs === maxRuns ? ' leading' : ''}" style="${activeStyle}">${p.runs}</span>`;
   });
 
   grid.innerHTML = html;

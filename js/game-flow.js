@@ -134,11 +134,10 @@ function initGame(players) {
   });
   $('.number-grid').classList.toggle('cricket-grid', isCricket());
 
-  // Cricket: the scoreboard replaces the player list entirely (names, marks
-  // and points all live in the grid), so hide the list and let the grid take
-  // its full height.
-  $('#players-list').style.display = isCricket() ? 'none' : '';
-  $('#cricket-marks-grid').style.display = isCricket() ? '' : 'none';
+  // Cricket: the scoreboard replaces the active card and the player list
+  // entirely (names, marks and points all live in the grid), so hide both and
+  // let the grid take the panel's full height.
+  setCricketLayout();
 
   // Quick-turn presets are X01 checkout combos — hide them in the other modes.
   $('#preset-section').style.display = (isX01()) ? '' : 'none';
