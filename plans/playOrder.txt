@@ -1,1 +1,0 @@
-when ending a game and going back to the start screen, the player order should be according to the results of the last game, just like when pressing play again.

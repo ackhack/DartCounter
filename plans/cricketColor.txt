@@ -1,1 +1,0 @@
-in cricket the numbers 15-20 and B should be colorized according to the state of the game. grey is noone hit it, red if atleast one player has hit it but noone finished it, green if anyone finished it and blue if everyone finished it.

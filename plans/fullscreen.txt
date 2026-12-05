@@ -1,1 +1,0 @@
-add a button to the start screen and the header in the playing screen to force fullscreen. useful on mobile devices

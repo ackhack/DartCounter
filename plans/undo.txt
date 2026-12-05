@@ -1,1 +1,0 @@
-pressing undo when a player was finshed beforehand puts them back in the game

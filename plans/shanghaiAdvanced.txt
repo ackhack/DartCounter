@@ -1,1 +1,0 @@
-in shanghai gamemode, the order of the fields to hit is currently starting at 1 and increasing, add options to be able to play bull-20 downwards and random order for more diverse play

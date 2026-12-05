@@ -1,1 +1,0 @@
-the active player display in cricket is useless, hide it

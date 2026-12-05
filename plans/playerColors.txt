@@ -1,1 +1,0 @@
-the player colors in the start screen do not match the colors from the storage.

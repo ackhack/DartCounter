@@ -1,0 +1,1 @@
+when a player has finished and next round the undo is pressed to jump back to the previous player, the finished player will be selected even though they havent played as they finished beforehand.
