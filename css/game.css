@@ -351,12 +351,28 @@
   min-height: 0;
 }
 
+/* The number's color is its state on the board (cricketNumberStateClass):
+   untouched / hit / closed by someone / closed by everybody — the same
+   grey-red-green-blue ramp the hit-dots below use. */
 .marks-grid-num {
   text-align: center;
   font-size: 4vw;
   line-height: 1;
   font-weight: 700;
   color: var(--text-muted);
+  transition: color var(--transition);
+}
+
+.marks-grid-num.state-hit {
+  color: var(--danger);
+}
+
+.marks-grid-num.state-closed {
+  color: var(--success);
+}
+
+.marks-grid-num.state-closed-all {
+  color: var(--info);
 }
 
 .marks-grid-name {
@@ -603,6 +619,23 @@
 .num-btn.dimmed,
 .special-btn.dimmed {
   opacity: 0.4;
+}
+
+/* Cricket — the number's border shows how far the board has gotten on it
+   (same ramp as the scoreboard header, cricketNumberStateClass). */
+.num-btn.state-hit,
+.special-btn.bull.state-hit {
+  border-color: var(--danger);
+}
+
+.num-btn.state-closed,
+.special-btn.bull.state-closed {
+  border-color: var(--success);
+}
+
+.num-btn.state-closed-all,
+.special-btn.bull.state-closed-all {
+  border-color: var(--info);
 }
 
 .special-btn.bull {

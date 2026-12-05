@@ -81,6 +81,7 @@ function renderGame() {
   setCricketLayout();
 
   renderShanghaiNumberHighlight();
+  renderCricketNumberHighlight();
 
   if (isCricket()) {
     // Player list is hidden in cricket — the scoreboard carries names,
@@ -143,28 +144,27 @@ function cricketSuggestedNumber(player) {
 // Shanghai: highlight the one number that scores this round and dim the rest.
 // Non-Shanghai modes get a clean grid (classes removed).
 function renderShanghaiNumberHighlight() {
+  // Only bull/bulls-eye can be a Shanghai target: a bare .special-btn also
+  // matches MISS (data-special="0"), which is never one.
+  const bullBtns = $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]');
   $$('.num-btn').forEach(btn => btn.classList.remove('current', 'dimmed'));
-  $$('.special-btn').forEach(btn => btn.classList.remove('current', 'dimmed'));
+  bullBtns.forEach(btn => btn.classList.remove('current', 'dimmed'));
   if (!isShanghai() || state.shanghaiIndex >= SHANGHAI_TARGETS.length) return;
 
   const target = currentShanghaiTarget();
   if (target === BULL_NUMBER) {
     // Bull round — bull/bulls-eye are the scoring buttons.
     $$('.num-btn').forEach(btn => btn.classList.add('dimmed'));
-    $$('.special-btn').forEach(btn => {
-      const s = btn.dataset.special;
-      if (s === 'bull' || s === 'bulleye') btn.classList.add('current');
-      // MISS stays normal — it is always throwable.
-    });
+    $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]')
+      .forEach(btn => btn.classList.add('current'));
+    // MISS stays normal — it is always throwable.
   } else {
     $$('.num-btn').forEach(btn => {
-      const isCurrent = parseInt(btn.dataset.num) === target;
+      const isCurrent = Number(btn.getAttribute('data-num')) === target;
       btn.classList.toggle('current', isCurrent);
       btn.classList.toggle('dimmed', !isCurrent);
     });
-    $$('.special-btn').forEach(btn => {
-      if (btn.dataset.special !== '0') btn.classList.add('dimmed');
-    });
+    bullBtns.forEach(btn => btn.classList.add('dimmed'));
   }
 }
 
@@ -196,6 +196,39 @@ function renderThrowLog() {
   el.scrollLeft = el.scrollWidth;
 }
 
+// Cricket — tint the selectable numbers (15-20 and the bull) with how far
+// the board has gotten on them, same states as the scoreboard header.
+function renderCricketNumberHighlight() {
+  const btnFor = (n) => n === BULL_NUMBER
+    ? $('.special-btn[data-special="bull"]')
+    : $(`.num-btn[data-num="${n}"]`);
+
+  // Every button carries the classes: the X01 checkout hint reuses .throw-slot
+  // buttons inside the mode display, so they'd keep a state tint forever
+  // otherwise.
+  $$('.num-btn, .special-btn, .preset-btn').forEach(btn => {
+    btn.classList.remove('state-hit', 'state-closed', 'state-closed-all');
+  });
+  if (!isCricket()) return;
+
+  CRICKET_NUMBERS.forEach(n => {
+    const cls = cricketNumberStateClass(n);
+    if (cls === 'state-untouched') return;
+    btnFor(n).classList.add(cls);
+  });
+}
+
+// How far the board has gotten on one cricket number, as a state class:
+// nobody has hit it, at least one player has marks on it but nobody closed
+// it, somebody closed it, or everybody has.
+function cricketNumberStateClass(n) {
+  const marks = state.players.map(p => p.marks[n] || 0);
+  if (marks.every(m => m === 0)) return 'state-untouched';
+  if (marks.every(m => m >= CRICKET_TARGET_MARKS)) return 'state-closed-all';
+  if (marks.some(m => m >= CRICKET_TARGET_MARKS)) return 'state-closed';
+  return 'state-hit';
+}
+
 // Which panels the cricket scoreboard owns. In cricket it replaces both the
 // active player card (which only repeated the grid's Pts column) and the
 // player list, so both hide and the grid takes the whole panel.
@@ -218,7 +251,7 @@ function renderCricketMarksGrid() {
 
   let html = '<span class="marks-grid-corner"></span>';
   CRICKET_NUMBERS.forEach(n => {
-    html += `<span class="marks-grid-num">${n === BULL_NUMBER ? 'B' : n}</span>`;
+    html += `<span class="marks-grid-num ${cricketNumberStateClass(n)}">${n === BULL_NUMBER ? 'B' : n}</span>`;
   });
   html += '<span class="marks-grid-points-label">Pts</span>';
 
