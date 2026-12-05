@@ -171,6 +171,31 @@ test('cricket: undoing a finish brings the player back in', () => {
   assert.equal(state.players[0].finished, true, 'p0 was already out and stays out');
 });
 
+test('x01: undoing a busted turn restores the turn’s darts one by one', () => {
+  newGame('x01');
+  state.players[0].score = 121;
+  // 61 left, two scoring darts land, the third drops below zero: the bust
+  // unwinds the whole turn at once, so undo has to take the entire turn back.
+  throwAt(0, ['T20', 'T20', 'T20']);
+  assert.equal(state.players[0].score, 121, 'the bust reverted the score');
+  // A completed turn — bust or not — lands in history the moment it fills,
+  // the synchronous harness aside.
+  assert.ok(state.history.at(-1).throws.some(t => t.includes('BUST')));
+  state.throwCount = 0; // hand the turn on the way the pause does
+
+  // The first two undos take back the bust's auto-miss fillers and leave the
+  // turn still flagged; the bust itself is undone in one step — every dart of
+  // the turn counts again at once, which is the path that used to crash.
+  undoLast();
+  undoLast();
+  assert.ok(state._currentPlayerTurn.throws.some(t => t.includes('BUST')), 'still busted');
+  assert.equal(state.players[0].score, 121, 'the bust still stands');
+
+  undoLast();
+  assert.equal(state.players[0].score, 1, 'the bust unwound the whole turn in one step');
+  assert.ok(!state._currentPlayerTurn.throws.some(t => t.includes('BUST')));
+});
+
 test('shanghai: an instant win can be undone however the board looks', () => {
   newGame('shanghai');
   // Single, double and triple of target 1 in one turn is an instant win, even

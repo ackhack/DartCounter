@@ -22,10 +22,12 @@ function selectNumber(num) {
   // Reset multiplier for next throw
   input.multiplier = 1;
 
-  updateUndoButton();
-
   // Instant scoring — use saved multiplier before reset
   submitScore(currentMult);
+
+  // Afterwards, not before: the dart just scored decides whether there is
+  // anything to undo.
+  updateUndoButton();
 }
 
 function selectMultiplier(mult) {
@@ -48,10 +50,12 @@ function selectSpecial(type) {
     btn.classList.toggle('selected', btn.dataset.special === type);
   });
 
-  updateUndoButton();
-
   // Instant scoring
   submitScore();
+
+  // Afterwards, not before: the dart just scored decides whether there is
+  // anything to undo.
+  updateUndoButton();
 }
 
 function clearInput() {
@@ -160,9 +164,14 @@ function submitPresetTurn(tokens) {
 
   const startIdx = state.currentPlayerIndex;
   for (const token of tokens) {
-    if (state.gameOver || state.currentPlayerIndex !== startIdx) break;
+    if (state.gameOver) break;
     applyThrowToken(token);
     submitScore();
+    // A dart that ended the turn — bust, checkout, or game over — scores on
+    // the next player's clock: the turn-end path resets throwCount and moves
+    // the index on before the handover renders. Without this check the next
+    // token would be thrown as that player's dart.
+    if (state.currentPlayerIndex !== startIdx || !state._currentPlayerTurn) break;
   }
 }
 

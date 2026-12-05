@@ -68,6 +68,9 @@ function undoLast() {
 
   clearInput();
   renderGame();
+  // The button's own state depends on what is left to undo, and taking a dart
+  // back can empty the turn entirely — without this it stays stuck disabled.
+  updateUndoButton();
 
   // Undoing a computer dart (or its whole turn) hands the turn back to the
   // CPU — resume its turn from the restored state.
@@ -102,6 +105,9 @@ function revertPlayerStats(player, turn) {
     scored: scored,
     throwLabel: throwLabel,
     value: value,
+    // X01's bust branch unwinds every dart of the turn at once, so it needs
+    // the whole list — `value` is only the one being popped here.
+    values: turn.values,
     marksBefore: marksBefore,
     runsBefore: runsBefore
   });
