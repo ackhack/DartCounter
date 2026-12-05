@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(ls /mnt/drive2/IdeaProjects/DartCounter && git -C /mnt/drive2/IdeaProjects/DartCounter ls-files | head -50)"
+    ]
+  }
+}

@@ -93,16 +93,16 @@ function shanghaiTargets() {
 const HUNTER_START = 1;
 const HUNTER_OPPOSITE = 19;
 
-// The ring hunter walks, in the order the numbers sit on the board, starting
-// at 1 and climbing the 20/5 half clockwise (1, 6, 11, 16, 7, …) — the bull
-// sits between 20 and 1, so it closes the ring. Index 0 is the first target,
-// so a player who has not walked yet stands on 1.
-const HUNTER_ORDER = [1, 6, 11, 16, 7, 12, 17, 8, 13, 18, 9, 14, 19, 10, 15,
-  20, 5, 2, 3, 4, BULL_NUMBER];
-// 1, 2, 3, ... 20, bull — the order the numbers are printed in, kept as the
+// The ring hunter walks, in the order the numbers sit on the board: it hops
+// between the two halves, always landing on the opposite half from where it
+// came. The bull is no target in this mode, so the ring is the 20 numbers.
+// Index 0 is the first target, so a player who has not walked yet stands on 1.
+const HUNTER_ORDER = [1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14,
+  9, 12, 5, 20];
+// 1, 2, 3, ... 20 — the order the numbers are printed in, kept as the
 // alternative the start screen offers.
 const HUNTER_SEQUENTIAL_ORDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
-  15, 16, 17, 18, 19, 20, BULL_NUMBER];
+  15, 16, 17, 18, 19, 20];
 
 // The ring this game walks.
 function hunterRing() {

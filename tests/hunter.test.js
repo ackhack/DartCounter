@@ -107,22 +107,24 @@ test('players start offset around the ring', () => {
   assert.equal(hunterTarget(state.players[1]), 19);
 
   newGame(4);
-  assert.deepEqual(state.players.map(hunterTarget), [1, 19, 16, 20]);
+  // Ten apart round the twenty-number ring leaves players 2 and 3 standing
+  // on the same number as players 0 and 1.
+  assert.deepEqual(state.players.map(hunterTarget), [1, 19, 1, 19]);
 });
 
-test('the ring walks the board clockwise, not 1 to 20', () => {
+test('the ring hops between the two halves of the board', () => {
   assert.deepEqual(HUNTER_ORDER,
-    [1, 6, 11, 16, 7, 12, 17, 8, 13, 18, 9, 14, 19, 10, 15, 20, 5, 2, 3, 4, 25]);
-  // Every number on the board is a target exactly once, bull closing the ring.
+    [1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5, 20]);
+  // Every number on the board is a target exactly once, and the bull is not.
   const numbers = new Set(HUNTER_ORDER);
   assert.equal(numbers.size, HUNTER_ORDER.length);
   for (let n = 1; n <= 20; n++) assert.ok(numbers.has(n), n + ' is a target');
-  assert.ok(numbers.has(BULL_NUMBER));
+  assert.ok(!numbers.has(BULL_NUMBER), 'the bull is no target');
 
-  // The ring wraps and 1 closes it — the bull is the last one walked.
+  // The ring wraps — after 20 it is back on 1.
   newGame();
   state.players[0].hunterIndex = HUNTER_ORDER.length - 1;
-  assert.equal(hunterTarget(state.players[0]), BULL_NUMBER);
+  assert.equal(hunterTarget(state.players[0]), 20);
   state.players[0].hunterIndex = HUNTER_ORDER.length;
   assert.equal(hunterTarget(state.players[0]), 1, 'the ring wraps');
 });
@@ -131,8 +133,8 @@ test('the sequential ring is the alternative', () => {
   newGame(2);
   state.hunterOrder = 'sequential';
   state._currentPlayerTurn = null;
-  // The same numbers, but spread 10 apart rather than by board distance.
-  assert.deepEqual(state.players.map(hunterTarget), [1, 13]);
+  // The same numbers, but spread ten apart rather than by board distance.
+  assert.deepEqual(state.players.map(hunterTarget), [1, 11]);
   dart('1');
   assert.equal(hunterTarget(state.players[0]), 2, 'sequential walks 1, 2, 3 ...');
 });
@@ -141,12 +143,12 @@ test('a dart on your own target walks you on and scores', () => {
   newGame();
   dart('1');
   assert.equal(state.players[0].runs, 1);
-  assert.equal(hunterTarget(state.players[0]), 6);
+  assert.equal(hunterTarget(state.players[0]), 18);
 
+  dart('6');
   dart('11');
   dart('16');
-  dart('7');
-  assert.equal(hunterTarget(state.players[0]), 6, 'a miss does not walk you on');
+  assert.equal(hunterTarget(state.players[0]), 18, 'a miss does not walk you on');
   assert.equal(state.players[0].runs, 1);
 });
 
@@ -154,25 +156,25 @@ test('any multiplier counts as hitting the number', () => {
   newGame();
   dart('D1');
   assert.equal(state.players[0].runs, 2);
-  assert.equal(hunterTarget(state.players[0]), 6);
+  assert.equal(hunterTarget(state.players[0]), 18);
 
   newGame();
   dart('T1');
   assert.equal(state.players[0].runs, 3);
-  assert.equal(hunterTarget(state.players[0]), 6);
+  assert.equal(hunterTarget(state.players[0]), 18);
 });
 
-test('the bull is only a target of its own', () => {
+test('the bull is off the board', () => {
   newGame();
   dart('Bull');
-  assert.equal(state.players[0].runs, 0, 'the bull is not target 1');
+  assert.equal(state.players[0].runs, 0, 'the bull is no target');
   assert.equal(hunterTarget(state.players[0]), 1);
 
-  // Walk player 0 round to the bull (the last number of the ring).
+  // The ring wraps 20 back onto 1.
   newGame();
   state.players[0].hunterIndex = hunterCycle() - 1;
-  dart('Bull');
-  assert.equal(state.players[0].runs, 25);
+  dart('20');
+  assert.equal(state.players[0].runs, 20);
   assert.equal(state.players[0].hunterIndex, hunterCycle());
   assert.equal(hunterTarget(state.players[0]), 1, 'the ring wraps');
 });
@@ -184,7 +186,7 @@ test('hitting the number of the player ahead takes them out', () => {
   dart('19');
   assert.equal(state.players[1].finished, true);
   // The hunt leaves the passer one number past the one they took out.
-  assert.equal(hunterTarget(state.players[0]), 10);
+  assert.equal(hunterTarget(state.players[0]), 7);
 });
 
 test('the overtake takes the passer one number past the hunted one', () => {
@@ -193,29 +195,29 @@ test('the overtake takes the passer one number past the hunted one', () => {
   dart('19');      // p0 hits the number p1 is standing on
   assert.equal(state.players[1].finished, true);
   // p0 stands one number past the number they took p1 out on.
-  assert.equal(hunterTarget(state.players[0]), 10);
+  assert.equal(hunterTarget(state.players[0]), 7);
 });
 
 test('the last player standing wins', () => {
   newGame();
-  // p0 walks on to 16; p1 never walks on and is still standing on 19.
-  turn(['1', '6', '11']);
+  // p0 walks on to 6; p1 never walks on and is still standing on 19.
+  turn(['1', '18', '4']);
   state.currentPlayerIndex = 1;
-  turn(['16', '7', '12']);
+  turn(['13', '6', '10']);
   // p0's next turn opens with a miss and takes p1 out on 19.
   state.currentPlayerIndex = 0;
   state.throwCount = 0;
-  turn(['17', '19', '19']);
+  turn(['15', '19', '19']);
 
   assert.equal(state.players[0].finished, true, 'the survivor is the winner');
-  assert.equal(hunterTarget(state.players[0]), 16, 'standing where the hunt left them');
+  assert.equal(hunterTarget(state.players[0]), 13, 'standing where the hunt left them');
   assert.equal(state.gameOver, false, 'the win is deferred behind the turn-end timer');
 });
 
 test('undo walks the ring back', () => {
   newGame();
   dart('1');
-  assert.equal(hunterTarget(state.players[0]), 6);
+  assert.equal(hunterTarget(state.players[0]), 18);
   state.throwCount = 3; // end of turn, so the next dart starts a new one
   undoLast();
   assert.equal(hunterTarget(state.players[0]), 1);
@@ -231,12 +233,12 @@ test('undo brings the eliminated player back where they stood', () => {
   dart('19');
   assert.equal(state.players[1].finished, true);
   // p0 is standing one number past the number they took p1 out on.
-  assert.equal(hunterTarget(state.players[0]), 10);
+  assert.equal(hunterTarget(state.players[0]), 7);
 
   undoLast();
   assert.equal(state.players[1].finished, false, 'the hunted player is back in the game');
   assert.equal(hunterTarget(state.players[1]), 19, 'back on their own number');
-  assert.equal(state.players[0].hunterIndex, 12,
+  assert.equal(state.players[0].hunterIndex, 10,
     'the passer steps back off the number they took');
   assert.equal(state.players[0].runs, 0, 'the overtake dart scored nothing');
 });
@@ -246,7 +248,7 @@ test('the CPU aims at its own target', () => {
   assert.equal(cpuHunterIdeal(state.players[0]), 'T1');
   assert.equal(cpuHunterIdeal(state.players[1]), 'T19');
   state.players[0].hunterIndex = hunterCycle() - 1;
-  assert.equal(cpuHunterIdeal(state.players[0]), 'BE');
+  assert.equal(cpuHunterIdeal(state.players[0]), 'T20', '20 closes the ring');
 });
 
 console.log = realLog;

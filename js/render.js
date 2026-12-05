@@ -174,7 +174,8 @@ function renderShanghaiNumberHighlight() {
 // Hunter: light up every number a player is on — the active player's own is
 // the only one they may throw at (everything else, including the numbers the
 // players ahead are on, is switched off so a stray tap can't score on the
-// wrong target). The players ahead stay lit so they can still be seen.
+// wrong target). The players ahead stay lit so they can still be seen. The
+// bull is no target here, so the bull buttons are off the board.
 function renderHunterNumberHighlight() {
   // The CPU throw pass owns the panel while it throws.
   const cpuTurn = !!state.players[state.currentPlayerIndex]?.isCpu && !state.gameOver;
@@ -195,13 +196,10 @@ function renderHunterNumberHighlight() {
     btn.classList.toggle('off-board', !isMine(n) && !ahead.has(n));
     btn.disabled = !isMine(n);
   });
-  const bullMine = isMine(BULL_NUMBER);
   $$('.special-btn[data-special="bull"], .special-btn[data-special="bulleye"]')
     .forEach(btn => {
-      btn.classList.toggle('current', bullMine);
-      btn.classList.toggle('dimmed', !bullMine && ahead.has(BULL_NUMBER));
-      btn.classList.toggle('off-board', !bullMine && !ahead.has(BULL_NUMBER));
-      btn.disabled = !bullMine;
+      btn.classList.add('off-board');
+      btn.disabled = true;
     });
 }
 

@@ -20,7 +20,7 @@ let state = {
   shanghaiIndex: 0,      // 0-20: current target in the shanghai order
   shanghaiOrder: 'up',   // 'up', 'down' or 'random' (js/constants.js)
   shanghaiTurnsAtNumber: 0, // completed turns at the current shanghai target
-  hunterOrder: 'board'   // 'board' (clockwise ring) or 'sequential' (js/constants.js)
+  hunterOrder: 'board'   // 'board' (round the board) or 'sequential' (js/constants.js)
 };
 
 let input = {
