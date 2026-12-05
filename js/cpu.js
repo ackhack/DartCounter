@@ -236,8 +236,8 @@ function cpuNextPlannedDart(player) {
 function cpuCricketIdeal(player) {
   let n = cricketSuggestedNumber(player);
   if (n === null) {
-    n = 20;
-    for (const k of CRICKET_PRIORITY) {
+    n = cricketHighestNumber();
+    for (const k of cricketPriority()) {
       if (!cricketAllPlayersClosed(k)) {
         n = k;
         break;

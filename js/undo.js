@@ -84,7 +84,7 @@ function revertPlayerStats(player, turn) {
     player.marks[value[0]] = Math.max(0, (player.marks[value[0]] || 0) - marksToRemove);
 
     // Unfinish if not all marks are closed
-    const stillClosed = CRICKET_NUMBERS.every(n => (player.marks[n] || 0) >= CRICKET_TARGET_MARKS);
+    const stillClosed = cricketNumbers().every(n => (player.marks[n] || 0) >= CRICKET_TARGET_MARKS);
     if (!stillClosed) {
       player.finished = false;
       player.currentGamePosition = 0;

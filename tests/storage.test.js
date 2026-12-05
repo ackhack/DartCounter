@@ -274,6 +274,36 @@ check('derive: bob cricket counting hits / best leg / miss',
   && dcr.bob.modes.cricket.bestGame === 20 && dcr.bob.modes.cricket.totalRuns === 20
   && dcr.bob.modes.cricket.totalMisses === 1 && dcr.bob.modes.cricket.hits.length === 0);
 
+// --- Cricket on a custom board: the game record carries it, so counting
+// hits use that board instead of the default one ---
+store[STORAGE_KEY_STATS] = JSON.stringify({ games: [] });
+globalThis.stats = loadStats();
+globalThis.state = {
+  mode: 'cricket',
+  x01Start: 301,
+  cricketNumbers: [10, 20, 25],
+  players: [
+    { id: 0, name: 'Alice', score: 0, runs: 0, turns: 3, finished: false,
+      marks: { 10: 3, 20: 0, 25: 0 } }
+  ],
+  history: [
+    { round: 1, playerId: 0, name: 'Alice', color: '#60a5fa',
+      throws: ['T10', 'T20', 'T15'], values: [[10, 3, 30], [20, 3, 60], [15, 3, 45]],
+      _scoring: [0, 0, 0], startingScore: 0, startingRuns: 0, shanghaiIndex: 0, total: 0 }
+  ],
+  _currentPlayerTurn: null
+};
+saveGameToHistory({
+  winner: 'Alice',
+  results: [{ position: 1, name: 'Alice', score: 0, runs: 0, turns: 3, finished: false }]
+});
+
+const custom = stats.games[0];
+check('save: the cricket game records its board',
+  JSON.stringify(custom.cricketNumbers) === JSON.stringify([10, 20, 25]));
+check('derive: counting hits follow the recorded board (T15 is off-target)',
+  derivePlayerStats(stats.games).alice.modes.cricket.countingHits === 6);
+
 // --- Third game (Shanghai): turns carry the target index, instant win ---
 store[STORAGE_KEY_STATS] = JSON.stringify({ games: [] });
 globalThis.stats = loadStats();

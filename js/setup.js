@@ -14,6 +14,18 @@ function setupEventListeners() {
     });
   });
 
+  // Cricket board: the number picker (any number is targetable, 2 or more)
+  // and its random/reset shortcuts.
+  renderCricketNumberPicker();
+  $('#cricket-random-btn').addEventListener('click', () => {
+    state.cricketNumbers = shuffleNumbers(DEFAULT_CRICKET_NUMBERS);
+    updateCricketPickerButtons();
+  });
+  $('#cricket-reset-btn').addEventListener('click', () => {
+    state.cricketNumbers = [...DEFAULT_CRICKET_NUMBERS];
+    updateCricketPickerButtons();
+  });
+
   // CPU difficulty slider (shown while at least one CPU is on)
   const cpuSlider = $('#cpu-difficulty');
   cpuSlider.addEventListener('input', () => {
@@ -91,8 +103,52 @@ function updateSetupVisibility() {
   if (x01Opts) {
     x01Opts.style.display = isX01() ? 'block' : 'none';
   }
+  $('#cricket-options').style.display = isCricket() ? 'block' : 'none';
 
   updateCpuUi();
+}
+
+// Every number on the board plus the bull, in strategy order — the toggle
+// buttons are rebuilt once; their selected state is what updateCricketPicker
+// re-reads.
+function renderCricketNumberPicker() {
+  const picker = $('#cricket-number-picker');
+  CRICKET_ORDER.forEach(n => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'num-btn';
+    btn.textContent = n === BULL_NUMBER ? 'B' : String(n);
+    btn.setAttribute('data-cricket-num', String(n));
+    btn.addEventListener('click', () => toggleCricketNumber(n));
+    picker.appendChild(btn);
+  });
+  updateCricketPickerButtons();
+}
+
+function toggleCricketNumber(n) {
+  const selected = cricketNumbers().includes(n);
+  // The bull is never droppable (a board without one can't be finished), so
+  // the minimum is checked against what is left once the bull is taken out.
+  const remaining = cricketNumbers().filter(x => x !== n).length;
+  if (selected && (remaining < MIN_CRICKET_NUMBERS || n === BULL_NUMBER)) return;
+  const next = selected
+    ? cricketNumbers().filter(x => x !== n)
+    : [...cricketNumbers(), n];
+  state.cricketNumbers = CRICKET_ORDER.filter(x => next.includes(x));
+  updateCricketPickerButtons();
+}
+
+// Selected buttons mirror the current board; the bull and the last remaining
+// number get disabled (the bull can't be dropped — a board without one can't
+// be finished, and two numbers is the minimum).
+function updateCricketPickerButtons() {
+  const numbers = cricketNumbers();
+  const minOthers = numbers.length - 1 < MIN_CRICKET_NUMBERS;
+  $$('#cricket-number-picker .num-btn').forEach(btn => {
+    const n = Number(btn.getAttribute('data-cricket-num'));
+    btn.classList.toggle('active', numbers.includes(n));
+    btn.disabled = n === BULL_NUMBER || (minOthers && numbers.includes(n));
+  });
 }
 
 // CPU controls: the row toggles are available in every mode, and the

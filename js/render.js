@@ -131,11 +131,11 @@ function cricketSuggestedNumber(player) {
   const remaining = state.players.filter(p => !p.finished);
   const maxRuns = remaining.length > 0 ? Math.max(...remaining.map(p => p.runs)) : 0;
   if (player.runs < maxRuns) {
-    for (const n of CRICKET_PRIORITY) {
+    for (const n of cricketPriority()) {
       if ((player.marks[n] || 0) >= CRICKET_TARGET_MARKS && !cricketAllPlayersClosed(n)) return n;
     }
   }
-  for (const n of CRICKET_PRIORITY) {
+  for (const n of cricketPriority()) {
     if ((player.marks[n] || 0) < CRICKET_TARGET_MARKS) return n;
   }
   return null;
@@ -211,7 +211,7 @@ function renderCricketNumberHighlight() {
   });
   if (!isCricket()) return;
 
-  CRICKET_NUMBERS.forEach(n => {
+  cricketNumbers().forEach(n => {
     const cls = cricketNumberStateClass(n);
     if (cls === 'state-untouched') return;
     btnFor(n).classList.add(cls);
@@ -250,7 +250,7 @@ function renderCricketMarksGrid() {
   const maxRuns = Math.max(0, ...state.players.filter(p => !p.finished).map(p => p.runs));
 
   let html = '<span class="marks-grid-corner"></span>';
-  CRICKET_NUMBERS.forEach(n => {
+  cricketNumbers().forEach(n => {
     html += `<span class="marks-grid-num ${cricketNumberStateClass(n)}">${n === BULL_NUMBER ? 'B' : n}</span>`;
   });
   html += '<span class="marks-grid-points-label">Pts</span>';
@@ -270,7 +270,7 @@ function renderCricketMarksGrid() {
       : 'border:2px solid transparent;';
 
     html += `<span class="marks-grid-name" style="color:${color};${activeStyle}">${p.name}${p.isCpu ? ' 🤖' : ''}</span>`;
-    CRICKET_NUMBERS.forEach(n => {
+    cricketNumbers().forEach(n => {
       const m = p.marks[n] || 0;
       let dots = '';
       for (let d = 0; d < CRICKET_TARGET_MARKS; d++) {

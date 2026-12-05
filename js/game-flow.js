@@ -123,14 +123,15 @@ function initGame(players) {
   if (isCricket()) {
     state.players.forEach(p => {
       p.marks = {};
-      CRICKET_NUMBERS.forEach(n => p.marks[n] = 0);
+      cricketNumbers().forEach(n => p.marks[n] = 0);
     });
   }
 
-  // In cricket only 15-20 (and bull) are targetable — hide the rest and
-  // reflow the grid to 3 columns so 15-20 form a tidy 2-row block.
+  // Only the numbers on the cricket board are targetable — hide the rest and
+  // reflow the grid to 3 columns so the default 15-20 form a tidy 2-row block.
+  const numbers = cricketNumbers();
   $$('.num-btn').forEach(btn => {
-    btn.style.display = isCricket() && parseInt(btn.dataset.num) < 15 ? 'none' : '';
+    btn.style.display = isCricket() && !numbers.includes(parseInt(btn.dataset.num)) ? 'none' : '';
   });
   $('.number-grid').classList.toggle('cricket-grid', isCricket());
 

@@ -31,12 +31,47 @@ const PLAYER_COLORS = [
   '#818cf8', // indigo
   '#c084fc'  // purple
 ];
-const CRICKET_NUMBERS = [15, 16, 17, 18, 19, 20, 25];
 const BULL_NUMBER = 25;
-// Closing/scoring order (plans/cricketStrat.txt): bull first, then
-// descending — the bull is the first target to close, the 20 the best bank.
-const CRICKET_PRIORITY = [BULL_NUMBER, 20, 19, 18, 17, 16, 15];
+// The cricket board is whatever state.cricketNumbers holds — the selector on
+// the start screen picks it, so it is a per-game setting and not a constant.
+// Default: the standard 15-20 plus the bull.
+const DEFAULT_CRICKET_NUMBERS = [15, 16, 17, 18, 19, 20, BULL_NUMBER];
+// Closing/scoring order for a board (plans/cricketStrat.txt): bull first,
+// then descending — the bull is the first target to close, the 20 the best
+// bank. Any non-bull target can be picked from the selector in that order.
+const CRICKET_ORDER = [BULL_NUMBER, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10,
+  9, 8, 7, 6, 5, 4, 3, 2, 1];
 const CRICKET_TARGET_MARKS = 3;
+// A board of anything less is not a game — the picker keeps this many targets
+// on it (the bull is always one of them).
+const MIN_CRICKET_NUMBERS = 2;
+
+function cricketNumbers() {
+  return state.cricketNumbers;
+}
+
+// The board in the strategy order the CPU and the suggestion hint walk.
+function cricketPriority() {
+  const numbers = cricketNumbers();
+  const order = CRICKET_ORDER.filter(n => numbers.includes(n));
+  return numbers.includes(BULL_NUMBER) ? order : order.filter(n => n !== BULL_NUMBER);
+}
+
+// The largest target on the board — the fallback aim when nothing is worth
+// closing (cpuCricketIdeal, js/cpu.js).
+function cricketHighestNumber() {
+  return Math.max(...cricketNumbers());
+}
+
+// Random order over the board (plans/cricketAdvanced.txt), Fisher-Yates.
+function shuffleNumbers(numbers) {
+  const shuffled = [...numbers];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
 // Shanghai 21: every number 1-20 in order, then the bull as the 21st target.
 const SHANGHAI_TARGETS = [];
 for (let i = 1; i <= 20; i++) SHANGHAI_TARGETS.push(i);

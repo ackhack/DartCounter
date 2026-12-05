@@ -30,6 +30,7 @@ const vm = require('vm');
 globalThis.state = {
   mode: 'shanghai',
   shanghaiIndex: 0,
+  cricketNumbers: DEFAULT_CRICKET_NUMBERS,
   players: [],
   _currentPlayerTurn: null
 };
@@ -150,8 +151,8 @@ cpu = cricketState([
   { runs: 10, marks: [3, 3, 3, 3, 3, 3, 3] },
   { runs: 0, marks: [3, 3, 3, 3, 3, 3, 3] } // board fully closed
 ]);
-check('cricket: board fully closed -> harmless T20 fallback',
-  cpuCricketIdeal(cpu) === 'T20', cpuCricketIdeal(cpu));
+check('cricket: board fully closed -> harmless bulls-eye fallback',
+  cpuCricketIdeal(cpu) === 'BE', cpuCricketIdeal(cpu));
 
 // Behind -> score on the highest-value number the CPU has closed that an
 // opponent has not (banking outranks continuing to close).

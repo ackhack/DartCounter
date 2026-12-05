@@ -6,6 +6,7 @@
 let state = {
   mode: 'x01',           // 'x01', 'cricket' or 'shanghai'
   x01Start: 301,
+  cricketNumbers: DEFAULT_CRICKET_NUMBERS, // the cricket board (set up on the start screen)
   cpuDifficulty: 50,     // 0-100, computer opponent
   players: [],           // [{id, name, score, turns, runs, marks, finished}]
   currentPlayerIndex: 0,

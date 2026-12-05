@@ -9,7 +9,7 @@
 // their own keys (dartcounter_player_names / dartcounter_player_colors).
 //
 // Saved game shape:
-//   { date, mode, x01Start, winner,
+//   { date, mode, x01Start, cricketNumbers?, winner,
 //     results: [{ position, name, score, runs, turns, finished }],  // recent-games rows
 //     players: [{ name, isCpu, finished, runs, turns, score, marks? }],
 //     turns:   [{ playerId, throws, total?, start, sh?,
@@ -143,11 +143,12 @@ function x01CheckoutStats(entries, finalScore, finished) {
 // "Counting hits" for one turn (cricket/shanghai): every dart on the
 // scoring target, weighted by multiplier (T = 3, D = 2, single = 1;
 // Bull = 1, BE = 2 — the engine scores a bulls-eye as 25 × 2 in both
-// modes, so it banks double in the bull round). Cricket targets:
-// 15–20 + bull. Shanghai: the turn's current target only.
-function countingHitsInTurn(turn, mode) {
+// modes, so it banks double in the bull round). Cricket targets: the board
+// the game was played on. Shanghai: the turn's current target only.
+function countingHitsInTurn(turn, game) {
   let hits = 0;
-  const target = mode === 'shanghai' ? SHANGHAI_TARGETS[turn.sh] : null;
+  const target = game.mode === 'shanghai' ? SHANGHAI_TARGETS[turn.sh] : null;
+  const cricketBoard = game.mode === 'cricket' ? cricketBoardNumbers(game) : null;
   for (const label of turn.throws) {
     const t = String(label).replace(' (BUST)', '');
     let weight = 0;
@@ -164,12 +165,20 @@ function countingHitsInTurn(turn, mode) {
       }
     }
     if (weight === 0) continue;
-    const onTarget = mode === 'cricket'
-      ? (number !== null && CRICKET_NUMBERS.includes(number)) || t === 'Bull' || t === 'BE'
+    const onTarget = game.mode === 'cricket'
+      ? cricketBoard.includes(number !== null ? number : BULL_NUMBER)
       : (number !== null && number === target) || (target === BULL_NUMBER && (t === 'Bull' || t === 'BE'));
     if (onTarget) hits += weight;
   }
   return hits;
+}
+
+// The cricket board a saved game was played on. The board is a per-game
+// setting; only records saved with it do carry it, older ones fall back to
+// the standard 15-20 + bull.
+function cricketBoardNumbers(game) {
+  const board = game.cricketNumbers;
+  return Array.isArray(board) && board.length > 0 ? board : DEFAULT_CRICKET_NUMBERS;
 }
 
 // Everything the stats screen shows per player, derived from the full
@@ -242,7 +251,7 @@ function accumulateGameStats(m, game, playerIdx, player) {
         if (String(label).replace(' (BUST)', '') === 'T20') m.t20s++;
       }
     } else {
-      m.countingHits += countingHitsInTurn(t, game.mode);
+      m.countingHits += countingHitsInTurn(t, game);
     }
   }
   if (game.mode === 'x01') {
@@ -272,7 +281,7 @@ function saveGameToHistory(result) {
     ? state.history.concat([state._currentPlayerTurn])
     : state.history;
 
-  stats.games.push({
+  const game = {
     date: Date.now(),
     mode: state.mode,
     x01Start: isX01() ? state.x01Start : null,
@@ -309,6 +318,11 @@ function saveGameToHistory(result) {
       }
       return lean;
     })
-  });
+  };
+
+  // Cricket: the board the game was played on — counting hits need it later.
+  if (isCricket()) game.cricketNumbers = cricketNumbers();
+
+  stats.games.push(game);
   saveStats();
 }

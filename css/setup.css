@@ -110,6 +110,50 @@
   color: white;
 }
 
+/* Cricket board picker: every number on the board plus the bull */
+.number-picker {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.number-picker .num-btn {
+  height: 2.4rem;
+  padding: 0.4rem 0.2rem;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: all var(--transition);
+}
+
+.number-picker .num-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.number-picker .num-btn.active {
+  background: var(--accent);
+  color: white;
+}
+
+.number-picker .num-btn:disabled {
+  opacity: 0.4;
+}
+
+.number-picker-actions {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.number-picker-actions .secondary-btn {
+  flex: 1;
+  padding: 0.45rem 0.35rem;
+  font-size: 0.85rem;
+}
+
 /* Name Inputs */
 #name-inputs {
   display: flex;

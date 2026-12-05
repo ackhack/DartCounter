@@ -203,7 +203,7 @@ function submitScore(forcedMult) {
   }
 
   //In Cricket if all players have closed, the game is practically over, we handle this here
-  if (isCricket() && CRICKET_NUMBERS.every(n => cricketAllPlayersClosed(n))) {
+  if (isCricket() && cricketNumbers().every(n => cricketAllPlayersClosed(n))) {
     const thisCount = state.throwCount;
     setTimeout(() => {
       if (thisCount == state.throwCount) {
@@ -270,8 +270,8 @@ function processX01Score(player, value) {
 function processCricketScore(player, value, multiplier) {
   let scored = 0;
 
-  // no reason to process anything below 15
-  if (value < 15) return { finished: false, scored };
+  // Only numbers on the board can be hit or scored.
+  if (!cricketNumbers().includes(value)) return { finished: false, scored };
 
   //only do scoring if not all players have closed the number
   if (!cricketAllPlayersClosed(value)) {
@@ -306,7 +306,7 @@ function processCricketScore(player, value, multiplier) {
 
 function cricketPlayerFinished(player) {
   //player can only finish if all numbers are closed and they have the most points or are tied for most points
-  const allMarked = CRICKET_NUMBERS.every(n => player.marks[n] >= CRICKET_TARGET_MARKS);
+  const allMarked = cricketNumbers().every(n => player.marks[n] >= CRICKET_TARGET_MARKS);
   const hasMostPoints = state.players.every(p => p === player || p.finished || p.runs <= player.runs);
   return allMarked && hasMostPoints;
 }
